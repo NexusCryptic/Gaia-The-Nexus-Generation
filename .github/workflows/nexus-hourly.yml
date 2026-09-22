@@ -15,33 +15,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run deterministic nexus checks
+      - name: Documentation and protocol gates
         shell: bash
         run: |
           set -euo pipefail
-          echo "NEXUS_CYCLE_START=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           test -f docs/20_TARGET_ROADMAP.md
           test -f docs/100_ADVANCEMENT_CYCLES.md
+          test -f docs/EDITORIAL_RECONSTRUCTION.md
+          test -f docs/ACADEMIC_PIPELINE.md
           test -f .github/nexus/targets.yml
           test -f .github/nexus/private/DELEGATION_PROTOCOL.md
-          grep -q "documentation" docs/20_TARGET_ROADMAP.md
-          grep -q "100 Advancement Enhancements" docs/100_ADVANCEMENT_CYCLES.md
-          echo "NEXUS_CYCLE_RESULT=PASS"
-      - name: Produce cycle evidence
+          test -f .github/nexus/private/cycle-prompt.md
+          grep -q "Documentation" docs/OPERATING_MODEL.md
+          echo "NEXUS_GATE=PASS"
+      - name: Generate cycle evidence
         shell: bash
         run: |
           mkdir -p .nexus/cycles
           cat > .nexus/cycles/hourly.md <<EOF
           # Hourly Nexus Cycle
-          - timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)
-          - roadmap: present
-          - advancement matrix: present
-          - private delegation protocol: present
-          - deterministic checks: passed
-          - next action: inspect open changes and route eligible work to role packets
+          timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          roadmap: present
+          100-check matrix: present
+          private delegation protocol: present
+          deterministic gates: passed
+          next: inspect open changes, route independent work, review evidence, reconstruct editorial state
           EOF
-      - name: Upload evidence
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: nexus-hourly-evidence
           path: .nexus/cycles/hourly.md
