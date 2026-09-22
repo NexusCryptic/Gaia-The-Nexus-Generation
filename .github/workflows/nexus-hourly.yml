@@ -1,0 +1,47 @@
+name: Nexus Hourly Advancement Cycle
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run deterministic nexus checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "NEXUS_CYCLE_START=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          test -f docs/20_TARGET_ROADMAP.md
+          test -f docs/100_ADVANCEMENT_CYCLES.md
+          test -f .github/nexus/targets.yml
+          test -f .github/nexus/private/DELEGATION_PROTOCOL.md
+          grep -q "documentation" docs/20_TARGET_ROADMAP.md
+          grep -q "100 Advancement Enhancements" docs/100_ADVANCEMENT_CYCLES.md
+          echo "NEXUS_CYCLE_RESULT=PASS"
+      - name: Produce cycle evidence
+        shell: bash
+        run: |
+          mkdir -p .nexus/cycles
+          cat > .nexus/cycles/hourly.md <<EOF
+          # Hourly Nexus Cycle
+          - timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          - roadmap: present
+          - advancement matrix: present
+          - private delegation protocol: present
+          - deterministic checks: passed
+          - next action: inspect open changes and route eligible work to role packets
+          EOF
+      - name: Upload evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-hourly-evidence
+          path: .nexus/cycles/hourly.md
