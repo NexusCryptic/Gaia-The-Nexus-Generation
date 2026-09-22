@@ -1,25 +1,7 @@
 # Private Delegation Protocol
 
-## Worker contract
-Each worker receives a scoped packet:
-- objective
-- context
-- allowed paths
-- prohibited paths
-- dependencies
-- validation commands
-- expected artifact
-- handoff recipient
-- escalation conditions
+Worker packets contain objective, context, allowed paths, prohibited paths, dependencies, validation, deliverables, handoff, and escalation conditions.
 
-## Parallelism
-Independent targets may run concurrently. Shared files are serialized. A worker must never overwrite another worker's active branch.
+Parallelize independent work. Serialize shared-file edits. Workers must not overwrite active work from another worker. A handoff is incomplete without evidence.
 
-## Handoff
-Workers do not silently assume completion. They emit a handoff record and create/update a PR or artifact.
-
-## Editorial authority
-The editorial role reconstructs the canonical narrative from accepted evidence; it does not rewrite evidence to hide failures.
-
-## External AI adapters
-Adapter identities are configured outside this repository. This repository contains role instructions, not credentials or vendor secrets.
+External AI adapters receive these role instructions through their supported integration. Credentials never belong in this repository.

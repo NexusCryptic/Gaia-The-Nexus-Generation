@@ -1,23 +1,9 @@
 version: 1
 agents:
-  - id: architect
-    mandate: "architecture, dependencies, interfaces"
-    permissions: ["read", "propose", "docs"]
-  - id: builder
-    mandate: "implementation within assigned scope"
-    permissions: ["read", "write:scoped", "test"]
-  - id: security
-    mandate: "threat modeling and policy review"
-    permissions: ["read", "audit", "block"]
-  - id: reviewer
-    mandate: "independent review and validation"
-    permissions: ["read", "test", "review"]
-  - id: editor
-    mandate: "canonical documentation reconstruction"
-    permissions: ["read", "docs", "propose"]
-  - id: researcher
-    mandate: "source discovery, evidence capture, reproducibility"
-    permissions: ["read", "research", "docs"]
-  - id: release
-    mandate: "release gates and packaging"
-    permissions: ["read", "validate", "propose"]
+  architect: {mandate: architecture/interfaces, permissions: [read, propose, docs]}
+  builder: {mandate: scoped implementation, permissions: [read, write-scoped, test]}
+  security: {mandate: threat model/policy, permissions: [read, audit, block]}
+  reviewer: {mandate: independent validation, permissions: [read, test, review]}
+  editor: {mandate: canonical documentation, permissions: [read, docs, propose]}
+  researcher: {mandate: evidence/reproducibility, permissions: [read, research, docs]}
+  release: {mandate: gates/packaging, permissions: [read, validate, propose]}

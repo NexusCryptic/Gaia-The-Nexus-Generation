@@ -1,85 +1,65 @@
 version: 1
-program: "Nexus 20-Target Execution Program"
+program: Nexus-20-Target-Execution
 documentation_gate: true
 review_gate: true
 targets:
   - id: T01
-    name: "Repository Baseline"
+    name: Repository Baseline
     role: architecture
-    deliverable: "baseline inventory and assumptions"
   - id: T02
-    name: "Documentation Spine"
+    name: Documentation Spine
     role: documentation
-    deliverable: "canonical docs index and ADR template"
   - id: T03
-    name: "AI Role Registry"
+    name: AI Role Registry
     role: orchestration
-    deliverable: "role capabilities and boundaries"
   - id: T04
-    name: "Private Instruction Hub"
+    name: Private Instruction Hub
     role: orchestration
-    deliverable: "versioned worker packets"
   - id: T05
-    name: "Task Queue"
+    name: Task Queue
     role: orchestration
-    deliverable: "machine-readable task queue"
   - id: T06
-    name: "Delegation Router"
+    name: Delegation Router
     role: orchestration
-    deliverable: "routing and handoff rules"
   - id: T07
-    name: "Terminal Factory Specification"
+    name: Terminal Factory Specification
     role: systems
-    deliverable: "terminal lifecycle/API specification"
   - id: T08
-    name: "Capability Policy"
+    name: Capability Policy
     role: security
-    deliverable: "least-privilege capability matrix"
   - id: T09
-    name: "Audit Ledger"
+    name: Audit Ledger
     role: security
-    deliverable: "append-only event schema"
   - id: T10
-    name: "Validation Harness"
+    name: Validation Harness
     role: quality
-    deliverable: "automated structural and documentation checks"
   - id: T11
-    name: "Editorial Reconstruction"
+    name: Editorial Reconstruction
     role: editorial
-    deliverable: "canonical synthesis procedure"
   - id: T12
-    name: "Change Intelligence"
+    name: Change Intelligence
     role: quality
-    deliverable: "diff-to-risk classification"
   - id: T13
-    name: "Hourly Cycle"
+    name: Hourly Cycle
     role: automation
-    deliverable: "scheduled orchestration workflow"
   - id: T14
-    name: "Cross-Agent Handoff"
+    name: Cross-Agent Handoff
     role: orchestration
-    deliverable: "handoff packet format"
   - id: T15
-    name: "Research Capture"
+    name: Research Capture
     role: research
-    deliverable: "source/evidence record format"
   - id: T16
-    name: "Academic Packaging"
+    name: Academic Packaging
     role: research
-    deliverable: "paper/data/reproducibility package"
   - id: T17
-    name: "Release Gates"
+    name: Release Gates
     role: release
-    deliverable: "promotion criteria"
   - id: T18
-    name: "Recovery/Replay"
+    name: Recovery Replay
     role: resilience
-    deliverable: "replay and rollback procedure"
   - id: T19
-    name: "Metrics and Telemetry"
+    name: Metrics Telemetry
     role: observability
-    deliverable: "cycle metrics"
   - id: T20
-    name: "Public Readiness"
+    name: Public Readiness
     role: release
-    deliverable: "publicization checklist"

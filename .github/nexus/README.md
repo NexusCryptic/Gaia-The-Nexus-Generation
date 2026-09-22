@@ -1,14 +1,5 @@
 # Nexus AI Coordination Hub
 
-This directory defines the coordination protocol for cooperating AI systems.
+This is the GitHub coordination layer for role-based AI workers. Private task packets are under private/. A packet is not an authorization token; actual permissions remain enforced by GitHub/integration platforms.
 
-`private/` contains task packets and delegation policy intended for authorized workers. Do not publish its contents.
-
-The hub does not assume that any particular external AI is connected. A role packet can be handed to Gemini, Claude, Manus, ChatGPT, local agents, or other approved systems through their supported integration.
-
-Every worker must return:
-1. changed artifacts or a proposed patch,
-2. validation evidence,
-3. documentation,
-4. unresolved questions,
-5. suggested next delegation.
+Every worker returns artifacts or a patch, validation evidence, documentation, unresolved questions, and the next suggested delegation.
