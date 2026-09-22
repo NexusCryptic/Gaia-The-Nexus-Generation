@@ -1,0 +1,22 @@
+version: 1
+queue:
+  - {id:T01,state:ready,worker:architect,depends_on:[]}
+  - {id:T02,state:ready,worker:editor,depends_on:[T01]}
+  - {id:T03,state:ready,worker:architect,depends_on:[T01]}
+  - {id:T04,state:ready,worker:orchestrator,depends_on:[T03]}
+  - {id:T05,state:ready,worker:orchestrator,depends_on:[T03,T04]}
+  - {id:T06,state:ready,worker:orchestrator,depends_on:[T05]}
+  - {id:T07,state:builder,worker:builder,depends_on:[T06]}
+  - {id:T08,state:ready,worker:security,depends_on:[T07]}
+  - {id:T09,state:ready,worker:security,depends_on:[T08]}
+  - {id:T10,state:ready,worker:reviewer,depends_on:[T02,T07,T08,T09]}
+  - {id:T11,state:ready,worker:editor,depends_on:[T10]}
+  - {id:T12,state:ready,worker:reviewer,depends_on:[T10]}
+  - {id:T13,state:ready,worker:builder,depends_on:[T05,T10,T12]}
+  - {id:T14,state:ready,worker:orchestrator,depends_on:[T06]}
+  - {id:T15,state:ready,worker:researcher,depends_on:[T11]}
+  - {id:T16,state:ready,worker:researcher,depends_on:[T15]}
+  - {id:T17,state:ready,worker:release,depends_on:[T10,T12,T16]}
+  - {id:T18,state:ready,worker:builder,depends_on:[T09,T13]}
+  - {id:T19,state:ready,worker:builder,depends_on:[T13]}
+  - {id:T20,state:ready,worker:release,depends_on:[T17,T18,T19]}

@@ -1,16 +1,1 @@
-{
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "type":"object",
-  "required":["task_id","worker","objective","allowed_paths","deliverables","validation","handoff"],
-  "properties":{
-    "task_id":{"type":"string"},
-    "worker":{"type":"string"},
-    "objective":{"type":"string"},
-    "allowed_paths":{"type":"array","items":{"type":"string"}},
-    "prohibited_paths":{"type":"array","items":{"type":"string"}},
-    "deliverables":{"type":"array","items":{"type":"string"}},
-    "validation":{"type":"array","items":{"type":"string"}},
-    "handoff":{"type":"string"},
-    "blockers":{"type":"array","items":{"type":"string"}}
-  }
-}
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["task_id","worker","objective","allowed_paths","deliverables","validation","handoff"],"properties":{"task_id":{"type":"string"},"worker":{"type":"string"},"objective":{"type":"string"},"allowed_paths":{"type":"array","items":{"type":"string"}},"prohibited_paths":{"type":"array","items":{"type":"string"}},"deliverables":{"type":"array","items":{"type":"string"}},"validation":{"type":"array","items":{"type":"string"}},"handoff":{"type":"string"},"blockers":{"type":"array","items":{"type":"string"}}}}

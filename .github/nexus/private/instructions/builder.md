@@ -1,3 +1,1 @@
-# Builder Worker
-
-Implement only the assigned target. Read the canonical docs first. Add tests and update documentation with every behavior change. Never add credentials or unrestricted shell exposure. Return a reproducible validation transcript.
+# Builder Worker\nImplement only the assigned target. Update documentation and tests with behavior changes. Never add credentials or unrestricted shell exposure. Return reproducible validation evidence and a handoff record.\n
