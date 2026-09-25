@@ -95,7 +95,8 @@ class ForeverEngine:
         atomic(self.cp,json.dumps({"schema":"forever.checkpoint.v1","state":asdict(self.state),"last_segment":sid,"saved_at_utc":datetime.datetime.now(datetime.timezone.utc).isoformat()},indent=2))
         self.event("SEGMENT_COMMIT",rec)
         active=sorted((self.root/"active").glob("*.mp4"),key=lambda p:p.stat().st_mtime)
-        while len(active)>self.max_active: os.replace(active.pop(0),self.root/"archive"/active[0].name if False else self.root/"archive"/active[0].name)
+        while len(active)>self.max_active:
+            old=active.pop(0); os.replace(old,self.root/"archive"/old.name)
     def run(self,count=-1,sleep=0):
         n=0
         while self.running and (count<0 or n<count):
