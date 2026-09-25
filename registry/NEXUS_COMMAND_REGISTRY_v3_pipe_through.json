@@ -1,0 +1,21 @@
+{
+  "registry":"GAIA_NEXUS_IP_PROVENANCE_REGISTRY",
+  "version":"3.0",
+  "namespace":"NEXUS_COMMAND_REGISTRY",
+  "milestone":"PIPE_THROUGH_INTEGRATION_v1",
+  "created":"2026-09-25",
+  "ip":{"copyright":"© 2026 Hamilton Brandon / Golden Army Protocol - All Rights Reserved","project":"The Nexus Generation: GaiaSSoul","series":"The Nexus of Gaia","id":"137451921129154222|040592|433855274"},
+  "evidence_levels":["L0_CONCEPT","L1_SOURCE","L2_EXECUTABLE","L3_INTEGRATED","L4_RELEASE","L5_DISTRIBUTED"],
+  "commands":[
+    {"id":"CMD-PIPE-EXEC-001","version":"1.0","name":"PipeThrough.execute","type":"command-routing","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
+    {"id":"CMD-NEURAL-STATE-001","version":"1.0","name":"NeuralState.apply","type":"state-to-media-control","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
+    {"id":"CMD-VOICE-PROFILE-001","version":"1.0","name":"VoiceProfile.create","type":"voice-profile","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
+    {"id":"CMD-SPEECH-001","version":"1.0","name":"SpeechRecognition.start","type":"speech-input","status":"L2_EXECUTABLE"},
+    {"id":"CMD-VISUAL-BIDI-001","version":"1.0","name":"VisualBidirectionalAdapter","type":"visual-io","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
+    {"id":"CMD-SCREEN-TRACK-001","version":"1.0","name":"ScreenTrackingAdapter","type":"screen-telemetry","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
+    {"id":"CMD-ACCESS-ADAPTER-001","version":"1.0","name":"AccessibilityAdapter","type":"accessibility-bridge","status":"ACTIVE","evidence":"L1_SOURCE"},
+    {"id":"CMD-AUDIOPACK-001","version":"1.0","name":"AudioPack","type":"audio-pack","status":"ACTIVE","evidence":"L2_EXECUTABLE"}
+  ],
+  "artifact":{"path":"runtime/GoldenArmy_Nexus_Integrated_Runtime_v1.js","sha256":"0aed29cb056d52faec925dd52648b590ab2be2f45ce7e5d325aff98a146d225b","verification":"node --check"},
+  "promotion_rule":"Never promote a command beyond the highest evidence level actually retained. Mocks/simulations are not production proof."
+}
