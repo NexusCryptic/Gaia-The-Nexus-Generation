@@ -10,7 +10,7 @@
     {"id":"CMD-PIPE-EXEC-001","version":"1.0","name":"PipeThrough.execute","type":"command-routing","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
     {"id":"CMD-NEURAL-STATE-001","version":"1.0","name":"NeuralState.apply","type":"state-to-media-control","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
     {"id":"CMD-VOICE-PROFILE-001","version":"1.0","name":"VoiceProfile.create","type":"voice-profile","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
-    {"id":"CMD-SPEECH-001","version":"1.0","name":"SpeechRecognition.start","type":"speech-input","status":"L2_EXECUTABLE"},
+    {"id":"CMD-SPEECH-001","version":"1.0","name":"SpeechRecognition.start","type":"speech-input","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
     {"id":"CMD-VISUAL-BIDI-001","version":"1.0","name":"VisualBidirectionalAdapter","type":"visual-io","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
     {"id":"CMD-SCREEN-TRACK-001","version":"1.0","name":"ScreenTrackingAdapter","type":"screen-telemetry","status":"ACTIVE","evidence":"L2_EXECUTABLE"},
     {"id":"CMD-ACCESS-ADAPTER-001","version":"1.0","name":"AccessibilityAdapter","type":"accessibility-bridge","status":"ACTIVE","evidence":"L1_SOURCE"},
