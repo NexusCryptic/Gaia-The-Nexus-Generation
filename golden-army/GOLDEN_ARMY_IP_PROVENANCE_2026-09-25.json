@@ -1,0 +1,33 @@
+{
+  "schema": "golden-army.ip-provenance.v1",
+  "recorded_at_utc": "2026-09-25T08:57:03.056Z",
+  "copyright": "© 2026 Hamilton Brandon / Golden Army Protocol - All Rights Reserved",
+  "project": "The Nexus Generation: GaiaSSoul",
+  "series": "The Nexus of Gaia",
+  "ip_id": "137451921129154222|040592|433855274",
+  "artifacts": [
+    {
+      "name": "GoldenArmy_Eternal_Runtime_v3_Forever.py",
+      "sha256": "37983aa1df86562263895be304068b61af77241cccb1b324c31281ab84331de6",
+      "evidence_level": "L2_EXECUTABLE"
+    },
+    {
+      "name": "NEXUS_COMMAND_REGISTRY_v2.py",
+      "sha256": "ed7b1d1a36b31e7a3627de2c19a90bf2f9a754645f10aac95ccb680a59954f74",
+      "evidence_level": "L2_EXECUTABLE"
+    },
+    {
+      "name": "GoldenArmy_Eternal_Runtime_v2_Immersive.py",
+      "evidence_level": "L2_EXECUTABLE"
+    },
+    {
+      "name": "GoldenArmy_Eternal_Runtime_v1.py",
+      "evidence_level": "L2_EXECUTABLE"
+    },
+    {
+      "name": "GAIA_NEXUS_IP_PROVENANCE_REGISTRY_v1.json",
+      "evidence_level": "L1_SOURCE"
+    }
+  ],
+  "legal_note": "Engineering provenance record; not a legal registration."
+}
