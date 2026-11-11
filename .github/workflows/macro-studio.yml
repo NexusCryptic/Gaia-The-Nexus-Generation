@@ -22,4 +22,4 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s macro-studio/tests -v
       - name: Compile Python source
-        run: python -m py_compile macro-studio/app.py macro-studio/tests/test_app.py
+        run: python -m py_compile macro-studio/app.py macro-studio/optics.py macro-studio/archive.py macro-studio/workflows.py macro-studio/tests/test_app.py macro-studio/tests/test_optics_archive_workflows.py
