@@ -10,6 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+import optics
+
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 DB_PATH = Path(os.environ.get("GAIA_MACRO_DB", DATA_DIR / "macro_studio.sqlite3"))
@@ -136,6 +138,18 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/compose":
                 scene = validate_scene(payload)
                 return self.send_json(200, {"prompt": compose_prompt(scene), "scene": scene, "generation": "not_configured"})
+            if path == "/api/optics/estimate":
+                result = {
+                    "depth_of_field_mm": optics.macro_depth_of_field_mm(
+                        payload.get("aperture_f_number"), payload.get("circle_of_confusion_mm"),
+                        payload.get("magnification")),
+                    "field_of_view_mm": optics.field_of_view_mm(
+                        payload.get("sensor_width_mm"), payload.get("sensor_height_mm"),
+                        payload.get("magnification")),
+                    "model": "first_order_macro_approximation",
+                    "limitations": "Pupil magnification, focus breathing, distortion and lens design are not modeled."
+                }
+                return self.send_json(200, result)
             if path == "/api/presets":
                 result = save_preset(payload.get("name"), payload.get("scene"))
                 return self.send_json(201, result)
