@@ -25,6 +25,10 @@ For Termux, run the same command from the repository root. No pip packages are r
 - Responsive browser interface
 - Unit tests using Python's standard library
 
+## Optical API
+
+`POST /api/optics/estimate` accepts `aperture_f_number`, `circle_of_confusion_mm`, `magnification`, `sensor_width_mm`, and `sensor_height_mm`. It returns an explicitly approximate macro depth-of-field and object-space field-of-view estimate.
+
 ## Provider boundary
 
 Image and video generation are not yet connected. The UI identifies these capabilities as **not configured** rather than pretending a generation has occurred. Add a provider adapter only when its API, authentication, terms, and real integration tests are available. Secrets must remain server-side and must never be committed.
