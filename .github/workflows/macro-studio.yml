@@ -1,0 +1,25 @@
+name: GAIA Macro Studio
+on:
+  push:
+    paths:
+      - "macro-studio/**"
+      - ".github/workflows/macro-studio.yml"
+  pull_request:
+    paths:
+      - "macro-studio/**"
+      - ".github/workflows/macro-studio.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s macro-studio/tests -v
+      - name: Compile Python source
+        run: python -m py_compile macro-studio/app.py macro-studio/tests/test_app.py
