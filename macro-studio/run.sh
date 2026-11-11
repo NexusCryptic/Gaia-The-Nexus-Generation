@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 # GAIA Macro Studio launcher — Termux and Linux compatible.
 set +e
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
