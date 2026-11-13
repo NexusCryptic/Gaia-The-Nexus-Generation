@@ -14,6 +14,10 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(result["status"], "succeeded")
         self.assertEqual(result["result"]["value"], "GAIA")
 
+    def test_missing_operation_is_rejected(self):
+        result = dispatch_local(None, {})
+        self.assertEqual(result["status"], "rejected")
+
     def test_unregistered_operation_is_rejected(self):
         result = dispatch_local("shell.exec", {"command": "whoami"})
         self.assertEqual(result["status"], "rejected")
