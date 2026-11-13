@@ -6,7 +6,7 @@ Atlas is the shared contract and routing boundary for Omniaudio AVA, Abracadabra
 From the repository root:
 `python3 -m macro-studio.atlas.server` is not a valid Python module name because of the hyphenated directory. Use:
 `PYTHONPATH=macro-studio python3 -m atlas.server`
-Then open `http://127.0.0.1:8770/api/atlas/health`.
+Then open `http://127.0.0.1:8770/api/atlas/health` and the WebTV OS at `http://127.0.0.1:8770/webtv/`.
 
 ## API
 - `GET /api/atlas/health`
