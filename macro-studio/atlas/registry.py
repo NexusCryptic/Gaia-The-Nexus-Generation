@@ -1,4 +1,4 @@
-"""Capability registry with explicit discovered/configured/ready states."""
+"""Capability registry with honest discovery and execution states."""
 from __future__ import annotations
 import os
 
@@ -20,16 +20,35 @@ ENV_KEYS = {
  "webtv_os": "GAIA_WEBTV_ENDPOINT",
  "relay_airfoils": "GAIA_RELAY_ENDPOINT",
 }
+LOCAL_EXECUTORS = {"atlas", "relay_airfoils", "webtv_os"}
+REMOTE_ADAPTERS: set[str] = set()
+
+
 def snapshot() -> dict:
     items = []
     for provider, operations in CAPABILITIES.items():
         env_key = ENV_KEYS.get(provider)
         endpoint = os.environ.get(env_key, "") if env_key else ""
         configured = bool(endpoint)
-        items.append({"provider": provider, "operations": operations,
-                      "state": "configured" if configured else ("local" if provider in {"atlas","github","relay_airfoils","webtv_os"} else "discovered"),
-                      "endpoint_configured": configured,
-                      "credential_present": bool(os.environ.get(provider.upper() + "_TOKEN")) if env_key else False,
-                      "execution_enabled": provider in {"atlas","relay_airfoils","webtv_os"} or configured})
-    return {"registry_version":"1.0.0","providers":items,
-            "policy":"Only configured adapters execute remote operations; discovery is not connectivity."}
+        if provider in LOCAL_EXECUTORS:
+            state = "local"
+        elif provider == "github":
+            state = "connector_only"
+        elif configured:
+            state = "configured"
+        else:
+            state = "discovered"
+        items.append({
+            "provider": provider,
+            "operations": operations,
+            "state": state,
+            "endpoint_configured": configured,
+            "credential_present": bool(os.environ.get(provider.upper() + "_TOKEN")) if env_key else False,
+            "execution_enabled": provider in LOCAL_EXECUTORS or provider in REMOTE_ADAPTERS,
+            "adapter_implemented": provider in LOCAL_EXECUTORS or provider in REMOTE_ADAPTERS,
+        })
+    return {
+        "registry_version": "1.1.0",
+        "providers": items,
+        "policy": "Configured endpoints are not executable until a tested adapter is registered; GitHub runs through its connector.",
+    }
