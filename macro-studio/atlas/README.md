@@ -1,28 +1,44 @@
-# GAIA Atlas — universal multimodal I/O
+# GAIA Atlas — native multimodal I/O and dependency orchestration
 
-Atlas is the shared contract and routing boundary for Omniaudio AVA, Abracadabra Grimoire, Macro Image Studio, TCCO, WebTV OS, and Relay Airfoils.
+Atlas is the shared contract and routing boundary for Omniaudio AVA, Abracadabra Grimoire, Macro Image Studio, TCCO, WebTV OS, Relay Airfoils, and GitHub workflows.
 
 ## Run
 From the repository root:
-`python3 -m macro-studio.atlas.server` is not a valid Python module name because of the hyphenated directory. Use:
 `PYTHONPATH=macro-studio python3 -m atlas.server`
-Then open `http://127.0.0.1:8770/api/atlas/health` and the WebTV OS at `http://127.0.0.1:8770/webtv/`.
 
-## API
-- `GET /api/atlas/health`
-- `GET /api/atlas/capabilities`
-- `POST /api/atlas/io/envelope`
-- `POST /api/atlas/io/validate`
+Then open:
+- Health: `http://127.0.0.1:8770/api/atlas/health`
+- WebTV OS: `http://127.0.0.1:8770/webtv/`
+- Capability registry: `http://127.0.0.1:8770/api/atlas/capabilities`
+- Native dependency interlocks: `http://127.0.0.1:8770/api/atlas/dependencies`
+
+## Universal I/O
+- `POST /api/atlas/io/decode` — normalize text, JSON, bounded base64 media, or credential-free HTTPS references.
+- `POST /api/atlas/io/encode` — serialize JSON, text, or bounded base64 media.
+- `POST /api/atlas/io/envelope` — create a versioned, SHA-256-addressed event envelope.
+- `POST /api/atlas/io/validate` — verify envelope schema and digest.
+- Payloads are capped at 2 MiB. Remote references are validated, never fetched by Atlas.
+
+## Dependency interlocks
+- `GET /api/atlas/dependencies` — inspect the validated dependency DAG and readiness of every subsystem.
+- `POST /api/atlas/plan` with `{"operation":"audio.transcribe"}` — resolve an operation to its owning subsystem and dependency chain.
+- Unknown operations are rejected. A configured endpoint is **not** considered ready until a real adapter has been implemented and registered. The planner never executes code; it returns a fail-closed execution decision.
+- Current local executors: Atlas contract/I/O, WebTV local player shell, and Relay Airfoil geometry/graph validation. GitHub operations remain connector-side rather than exposed as arbitrary local execution.
+
+## Other APIs
 - `POST /api/relay/validate`
 - `POST /api/airfoils/naca4`
 - `POST /api/tcco/sha256`
 - `GET /api/webtv/manifest`
 - `GET /api/webtv/playlist`
 
-Atlas validates and records canonical envelopes; it does not silently execute arbitrary code or infer provider connectivity. Remote provider endpoints must be configured server-side and credentials must never be committed. Non-loopback binding requires a 32+ character `GAIA_ATLAS_TOKEN`.
+## Integration boundary and production gates
+Provider-specific adapters must implement the declared capability contract and be activated only after endpoint validation, authentication, consent, rate/cost limits, timeouts, privacy/retention policy, health checks, and live contract tests. Credentials belong in deployment secrets, never source control. Non-loopback binding requires a 32+ character `GAIA_ATLAS_TOKEN`.
 
-## Integration boundary
-Provider-specific adapters must implement the declared capability contract and be activated only after endpoint, authentication, consent, limits, and live contract tests are verified. The registry labels missing services as discovered, not connected. TCCO's SHA-256 endpoint is a digest primitive only; QC-LDPC and RS(GF(256)) must be provided by separately tested codec modules before those capabilities are marked operational.
+TCCO's SHA-256 endpoint is a digest primitive only. The required QC-LDPC implementation and recursive Reed–Solomon over GF(256), followed by reverification, remain explicit integration gates; random sparse LDPC is not an acceptable substitute.
 
 ## Relay Airfoils
-The module contains a NACA four-digit 2D coordinate generator and a separate directed relay graph validator. The geometry is an idealized engineering aid, not CFD, structural analysis, or flight-safety certification.
+The module contains a NACA four-digit 2D coordinate generator and a separate directed relay graph validator. Geometry output is an idealized engineering aid, not CFD, structural analysis, flight control, or flight-safety certification.
+
+## WebTV OS
+The current shell plays user-selected local media. No channels are preloaded and no third-party streams are scraped. Remote media sources require authorized provider adapters and rights-aware source configuration.
