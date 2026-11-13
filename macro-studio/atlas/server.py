@@ -27,6 +27,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status); self.send_header("Content-Type","application/json; charset=utf-8")
         self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-store")
         self.send_header("X-Content-Type-Options","nosniff"); self.end_headers(); self.wfile.write(raw)
+    def _static(self, filename, content_type):
+        target=(WEBTV / filename).resolve()
+        if WEBTV.resolve() not in target.parents or not target.is_file():
+            return self._json(404,{"error":"not found"})
+        raw=target.read_bytes()
+        self.send_response(200); self.send_header("Content-Type",content_type)
+        self.send_header("Content-Length",str(len(raw))); self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header("Referrer-Policy","no-referrer"); self.end_headers(); self.wfile.write(raw)
     def _read(self):
         try: length=int(self.headers.get("Content-Length","0"))
         except ValueError: raise ValueError("invalid Content-Length")
@@ -35,6 +44,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._authorized(): return self._json(401,{"error":"unauthorized"})
         path=urlparse(self.path).path
+        if path=="/webtv/" or path=="/webtv/index.html": return self._static("index.html","text/html; charset=utf-8")
+        if path=="/webtv/sw.js": return self._static("sw.js","text/javascript; charset=utf-8")
         if path=="/api/atlas/health": return self._json(200,{"ok":True,"service":"gaia-atlas","version":"1.0.0"})
         if path=="/api/atlas/capabilities": return self._json(200,snapshot())
         if path=="/api/webtv/manifest":
