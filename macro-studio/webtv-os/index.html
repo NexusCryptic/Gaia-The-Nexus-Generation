@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><meta name="description" content="GAIA WebTV OS media workspace"><link rel="manifest" href="/api/webtv/manifest">
+<title>GAIA WebTV OS</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#080b12;color:#edf4f8}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0,#23384c 0,transparent 42%),#080b12}
+main{max-width:1100px;margin:auto;padding:28px 18px}h1{font-size:clamp(2rem,5vw,3.6rem);margin:.3em 0;color:#f1d38a}
+.panel{background:#111b28;border:1px solid #34475b;border-radius:16px;padding:18px;margin:16px 0}
+video,audio{width:100%;max-height:62vh;background:#000;border-radius:12px}input,button{font:inherit;padding:11px;border-radius:9px;border:1px solid #53677b;background:#172638;color:#fff}
+button{cursor:pointer;background:#d7b967;color:#17130a;font-weight:700}form{display:flex;gap:10px;flex-wrap:wrap}#status{color:#9eb5c5}
+</style></head><body><main>
+<div>GAIA NEXUS · ATLAS PRESENTATION SURFACE</div><h1>WebTV OS</h1>
+<p>Local media receiver and Atlas presentation client. Select media you own or are authorized to play.</p>
+<section class="panel"><h2>Media input</h2><form id="source"><input id="file" type="file" accept="audio/*,video/*"><button>Load local media</button></form>
+<p id="status" role="status">No media loaded.</p><video id="video" controls playsinline hidden></video><audio id="audio" controls hidden></audio></section>
+<section class="panel"><h2>Atlas connection</h2><p id="atlas">Checking local Atlas service…</p><button id="refresh" type="button">Refresh capabilities</button></section>
+</main><script src="/webtv/app.js" defer></script></body></html>
