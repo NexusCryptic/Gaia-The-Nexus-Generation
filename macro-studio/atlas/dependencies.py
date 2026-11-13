@@ -19,11 +19,9 @@ DEPENDENCIES: dict[str, tuple[str, ...]] = {
     "github": ("atlas",),
 }
 
-# Exact matches precede prefixes so Atlas-owned validation stays in Atlas,
-# while creative scene operations route to Grimoire.
 OPERATION_OWNER = {
     "scene.validate": "atlas", "asset.digest": "atlas", "capabilities.list": "atlas",
-    "ingest.": "atlas", "scene.": "abracadabra_grimoire",
+    "ingest.": "atlas", "io.": "atlas", "scene.": "abracadabra_grimoire",
     "image.": "macro_image_studio", "audio.": "omniaudio_ava",
     "integrity.": "tcco", "codec.": "tcco", "telemetry.": "tcco",
     "webtv.": "webtv_os", "airfoil.": "relay_airfoils",
@@ -31,14 +29,9 @@ OPERATION_OWNER = {
     "source.": "github", "pull_request.": "github", "actions.": "github",
 }
 
-# Only operations that actually need the additional integrity subsystem
-# inherit it. Basic local NACA geometry remains independently usable.
-OPERATION_DEPENDENCIES = {
-    "relay.envelope": ("tcco",),
-}
-
+OPERATION_DEPENDENCIES = {"relay.envelope": ("tcco",)}
 LOCAL_EXECUTORS = {"atlas", "webtv_os", "relay_airfoils"}
-REMOTE_ADAPTERS: set[str] = set()  # Register only implemented, tested adapters.
+REMOTE_ADAPTERS: set[str] = set()
 
 
 def validate_graph(graph: dict[str, tuple[str, ...]] | None = None) -> dict[str, Any]:
@@ -110,7 +103,6 @@ def plan_operation(operation: str, registry: dict[str, Any]) -> dict[str, Any]:
     snapshot = dependency_snapshot(registry)
     status = {row["provider"]: row for row in snapshot["providers"]}
     required = [owner, *DEPENDENCIES[owner], *OPERATION_DEPENDENCIES.get(operation, ())]
-    # Preserve order while removing duplicate requirements.
     required = list(dict.fromkeys(required))
     blocked_by = [provider for provider in required if status.get(provider, {}).get("state") != "ready"]
     target = status.get(owner, {})
