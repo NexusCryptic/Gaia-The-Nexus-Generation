@@ -15,15 +15,4 @@ button{cursor:pointer;background:#d7b967;color:#17130a;font-weight:700}form{disp
 <section class="panel"><h2>Media input</h2><form id="source"><input id="file" type="file" accept="audio/*,video/*"><button>Load local media</button></form>
 <p id="status" role="status">No media loaded.</p><video id="video" controls playsinline hidden></video><audio id="audio" controls hidden></audio></section>
 <section class="panel"><h2>Atlas connection</h2><p id="atlas">Checking local Atlas service…</p><button id="refresh" type="button">Refresh capabilities</button></section>
-</main><script>
-const file=document.querySelector("#file"),video=document.querySelector("#video"),audio=document.querySelector("#audio"),status=document.querySelector("#status");
-let objectUrl=null;
-document.querySelector("#source").addEventListener("submit",e=>{e.preventDefault();const f=file.files[0];if(!f)return;
-if(!/^(audio|video)\//.test(f.type)){status.textContent="Unsupported media type.";return}
-if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);
-video.hidden=!f.type.startsWith("video/");audio.hidden=!f.type.startsWith("audio/");
-(video.hidden?audio:video).src=objectUrl;status.textContent="Loaded locally: "+f.name+" · "+f.type});
-async function refresh(){try{const r=await fetch("/api/atlas/capabilities");const d=await r.json();document.querySelector("#atlas").textContent="Atlas registry "+d.registry_version+" · "+d.providers.length+" capability domains available. Provider execution is shown by each provider state."; }catch{document.querySelector("#atlas").textContent="Atlas API not reachable from this origin. Start Atlas and serve this UI through the same-origin gateway."}}
-document.querySelector("#refresh").addEventListener("click",refresh);refresh();
-if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
-</script></body></html>
+</main><script src="/webtv/app.js" defer></script></body></html>
