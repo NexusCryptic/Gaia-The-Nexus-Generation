@@ -93,6 +93,9 @@ def dependency_snapshot(registry: dict[str, Any]) -> dict[str, Any]:
 
 
 def plan_operation(operation: str, registry: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(operation, str) or not operation or len(operation) > 128:
+        return {"accepted": False, "executable": False, "operation": operation,
+                "reason": "operation must be a non-empty string of at most 128 characters"}
     owner = OPERATION_OWNER.get(operation)
     if owner is None:
         owner = next((provider for prefix, provider in OPERATION_OWNER.items()
