@@ -1,6 +1,6 @@
 import unittest
 
-from atlas.dependencies import DEPENDENCIES, dependency_snapshot, plan_operation, validate_graph
+from atlas.dependencies import dependency_snapshot, plan_operation, validate_graph
 
 
 class DependencyTests(unittest.TestCase):
@@ -28,6 +28,29 @@ class DependencyTests(unittest.TestCase):
         self.assertTrue(plan["accepted"])
         self.assertFalse(plan["executable"])
         self.assertEqual(plan["owner"], "omniaudio_ava")
+        self.assertIn("omniaudio_ava", plan["blocked_by"])
+
+    def test_local_airfoil_geometry_does_not_require_tcco(self):
+        registry = {"providers": [
+            {"provider": "atlas", "state": "local"},
+            {"provider": "relay_airfoils", "state": "local"},
+        ]}
+        plan = plan_operation("airfoil.naca4", registry)
+        self.assertTrue(plan["executable"])
+
+    def test_integrity_interlock_applies_to_relay_envelope(self):
+        registry = {"providers": [
+            {"provider": "atlas", "state": "local"},
+            {"provider": "relay_airfoils", "state": "local"},
+        ]}
+        plan = plan_operation("relay.envelope", registry)
+        self.assertFalse(plan["executable"])
+        self.assertIn("tcco", plan["blocked_by"])
+
+    def test_exact_scene_validation_routes_to_atlas(self):
+        plan = plan_operation("scene.validate", {"providers": [{"provider": "atlas", "state": "local"}]})
+        self.assertEqual(plan["owner"], "atlas")
+        self.assertTrue(plan["executable"])
 
     def test_unknown_operation_is_rejected(self):
         self.assertFalse(plan_operation("shell.exec", {"providers": []})["accepted"])
