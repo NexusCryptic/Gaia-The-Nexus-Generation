@@ -8,7 +8,7 @@ From the repository root:
 
 Then open:
 - Health: `http://127.0.0.1:8770/api/atlas/health`
-- WebTV OS: `http://127.0.0.1:8770/webtv/`
+- WebTV OS: `http://127.0.0.1:8770/webtv/`\n- Woven Singularity sandbox: `http://127.0.0.1:8770/singularity/`
 - Capability registry: `http://127.0.0.1:8770/api/atlas/capabilities`
 - Native dependency interlocks: `http://127.0.0.1:8770/api/atlas/dependencies`
 
@@ -45,5 +45,5 @@ TCCO's SHA-256 endpoint is a digest primitive only. The required QC-LDPC impleme
 ## Relay Airfoils
 The module contains a NACA four-digit 2D coordinate generator and a separate directed relay graph validator. Geometry output is an idealized engineering aid, not CFD, structural analysis, flight control, or flight-safety certification.
 
-## WebTV OS
+## Woven Singularity sandbox\n\nOpen `/singularity/` for the accessible local launcher. It links to the S.O.S and Cryptic Google AI Studio workspaces and the Gemini Nexus reference. The page is local-only and does not claim the external project source has been merged. Exported source bundles must be reviewed and hash-verified before native import.\n\nThe launcher includes semantic landmarks, keyboard focus, skip navigation, and an ARIA live status region. Its ChromeVox smoke steps require a real ChromeOS screen-reader session; CI checks the markup, not spoken output.\n\n## WebTV OS
 The current shell plays user-selected local media. No channels are preloaded and no third-party streams are scraped. Remote media sources require authorized provider adapters and rights-aware source configuration.
