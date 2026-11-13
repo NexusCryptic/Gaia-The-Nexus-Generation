@@ -14,6 +14,7 @@ from .io import decode_input, encode_output
 
 ROOT = Path(__file__).resolve().parent
 WEBTV = ROOT.parent / "webtv-os"
+SINGULARITY = ROOT.parent / "singularity"
 HOST = os.environ.get("GAIA_ATLAS_HOST", "127.0.0.1")
 PORT = int(os.environ.get("GAIA_ATLAS_PORT", "8770"))
 TOKEN = os.environ.get("GAIA_ATLAS_TOKEN", "")
@@ -39,9 +40,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    def _static(self, filename, content_type):
-        target = (WEBTV / filename).resolve()
-        if WEBTV.resolve() not in target.parents or not target.is_file():
+    def _static_from(self, root, filename, content_type):
+        target = (root / filename).resolve()
+        if root.resolve() not in target.parents or not target.is_file():
             return self._json(404, {"error": "not found"})
         raw = target.read_bytes()
         self.send_response(200)
@@ -52,6 +53,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         self.wfile.write(raw)
+
+    def _static(self, filename, content_type):
+        return self._static_from(WEBTV, filename, content_type)
+
+    def _singularity_static(self, filename, content_type):
+        return self._static_from(SINGULARITY, filename, content_type)
 
     def _read(self):
         try:
@@ -78,6 +85,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._static("sw.js", "text/javascript; charset=utf-8")
         if path == "/webtv/app.js":
             return self._static("app.js", "text/javascript; charset=utf-8")
+        if path in {"/singularity/", "/singularity/index.html"}:
+            return self._singularity_static("index.html", "text/html; charset=utf-8")
+        if path == "/singularity/app.js":
+            return self._singularity_static("app.js", "text/javascript; charset=utf-8")
+        if path == "/singularity/manifest.json":
+            return self._singularity_static("manifest.json", "application/manifest+json; charset=utf-8")
         if path == "/api/atlas/health":
             return self._json(200, {"ok": True, "service": "gaia-atlas", "version": "1.2.0"})
         if path == "/api/atlas/capabilities":
