@@ -8,6 +8,7 @@ import hashlib, json, os, secrets
 from .contracts import new_envelope, validate_envelope
 from .registry import snapshot
 from .relay_airfoils import naca4, validate_relay_graph
+from .io import decode_input, encode_output
 
 ROOT = Path(__file__).resolve().parent
 WEBTV = ROOT.parent / "webtv-os"
@@ -46,6 +47,7 @@ class Handler(BaseHTTPRequestHandler):
         path=urlparse(self.path).path
         if path=="/webtv/" or path=="/webtv/index.html": return self._static("index.html","text/html; charset=utf-8")
         if path=="/webtv/sw.js": return self._static("sw.js","text/javascript; charset=utf-8")
+        if path=="/webtv/app.js": return self._static("app.js","text/javascript; charset=utf-8")
         if path=="/api/atlas/health": return self._json(200,{"ok":True,"service":"gaia-atlas","version":"1.0.0"})
         if path=="/api/atlas/capabilities": return self._json(200,snapshot())
         if path=="/api/webtv/manifest":
@@ -58,6 +60,10 @@ class Handler(BaseHTTPRequestHandler):
         path=urlparse(self.path).path
         try:
             data=self._read()
+            if path=="/api/atlas/io/decode":
+                return self._json(200,decode_input(data.get("kind"),data.get("value"),data.get("media_type")))
+            if path=="/api/atlas/io/encode":
+                return self._json(200,encode_output(data.get("kind"),data.get("value"),data.get("media_type")))
             if path=="/api/atlas/io/validate":
                 return self._json(200,validate_envelope(data))
             if path=="/api/atlas/io/envelope":
