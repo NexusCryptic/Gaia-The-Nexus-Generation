@@ -1,0 +1,8 @@
+{
+  "name": "GAIA Woven Singularity",
+  "short_name": "Woven Singularity",
+  "start_url": "/singularity/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#101827"
+}
