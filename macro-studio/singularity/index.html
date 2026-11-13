@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Local GAIA Woven Singularity launch surface for Atlas and connected project workspaces.">
+  <link rel="manifest" href="/singularity/manifest.json">
+  <title>GAIA · Woven Singularity</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b1020;color:#edf2ff}
+    *{box-sizing:border-box}body{margin:0;line-height:1.55}
+    a{color:#9edcff}a:focus-visible,button:focus-visible{outline:3px solid #ffda75;outline-offset:3px}
+    .skip{position:absolute;left:-9999px;top:0;background:#fff;color:#000;padding:.7rem;z-index:10}
+    .skip:focus{left:1rem;top:1rem}
+    header,main,footer{max-width:1000px;margin:auto;padding:1.25rem}
+    header{border-bottom:1px solid #34415c}nav ul{display:flex;gap:1rem;flex-wrap:wrap;list-style:none;padding:0}
+    h1,h2{line-height:1.2}h1{font-size:clamp(2rem,5vw,3.2rem)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+    .panel{border:1px solid #35425e;border-radius:1rem;padding:1rem;background:#121b2e}
+    .panel h2{font-size:1.2rem}.state{font-weight:650}.muted{color:#b8c5dc}
+    .actions{display:flex;gap:.75rem;flex-wrap:wrap}.link{display:inline-block;border:1px solid #7184a5;border-radius:.65rem;padding:.55rem .8rem;text-decoration:none}
+    #runtime-status{padding:.8rem;border-left:4px solid #8ab4f8;background:#14233a;border-radius:.3rem}
+    code{overflow-wrap:anywhere}.notice{border-left:4px solid #ffda75;padding:.75rem 1rem;background:#2b2719}
+    footer{border-top:1px solid #34415c;color:#b8c5dc}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+  </style>
+  <script src="/singularity/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header>
+    <p class="muted">GAIA / NEXUS · LOCAL SANDBOX</p>
+    <h1>Woven Singularity</h1>
+    <p>One accessible launch surface for Atlas, the two Google AI Studio workspaces, and the Gemini Nexus reference.</p>
+    <nav aria-label="Primary navigation">
+      <ul>
+        <li><a href="#workspaces">Workspaces</a></li>
+        <li><a href="#atlas">Atlas status</a></li>
+        <li><a href="#accessibility">Accessibility check</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main">
+    <section id="workspaces" aria-labelledby="workspaces-title">
+      <h2 id="workspaces-title">Connected workspaces</h2>
+      <p class="muted">These links open the original Google-hosted projects in a separate tab. Their source code has not yet been exported into this repository, so this page does not claim they are merged or embedded.</p>
+      <div class="grid">
+        <article class="panel">
+          <h2>S.O.S · Sovereign Operating Systems</h2>
+          <p>Google AI Studio project workspace.</p>
+          <p class="state">Source state: external / awaiting source export</p>
+          <a class="link" href="https://aistudio.google.com/u/2/apps/6f015ad9-3029-45c2-b621-be21fae958a2?showAssistant=true&amp;showCode=true" target="_blank" rel="noopener noreferrer">Open S.O.S in Google AI Studio</a>
+        </article>
+        <article class="panel">
+          <h2>Cryptic</h2>
+          <p>Google AI Studio project workspace with the module and interface catalogue.</p>
+          <p class="state">Source state: external / awaiting source export</p>
+          <a class="link" href="https://aistudio.google.com/u/2/apps/ed825096-a487-4c95-ac84-9b1e8bb1c51d?showPreview=true&amp;showAssistant=true" target="_blank" rel="noopener noreferrer">Open Cryptic in Google AI Studio</a>
+        </article>
+        <article class="panel">
+          <h2>Gemini Nexus reference</h2>
+          <p>Related feature discussion and project context.</p>
+          <p class="state">Source state: reference / not executable code</p>
+          <a class="link" href="https://gemini.google.com/u/2/app/1accc19d4ab92cb9" target="_blank" rel="noopener noreferrer">Open Gemini Nexus</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="atlas" aria-labelledby="atlas-title">
+      <h2 id="atlas-title">Atlas runtime interlock</h2>
+      <p id="runtime-status" role="status" aria-live="polite" aria-atomic="true">Checking the local Atlas runtime…</p>
+      <div class="grid">
+        <article class="panel"><h2>Atlas health</h2><p id="atlas-health" class="state">Pending</p></article>
+        <article class="panel"><h2>Dependency graph</h2><p id="atlas-dependencies" class="state">Pending</p></article>
+        <article class="panel"><h2>Capability registry</h2><p id="atlas-capabilities" class="state">Pending</p></article>
+      </div>
+      <p class="muted">Remote provider endpoints remain unverified until their adapters pass live contract tests. This surface does not submit project content to external services.</p>
+    </section>
+
+    <section id="accessibility" aria-labelledby="accessibility-title">
+      <h2 id="accessibility-title">ChromeVox / keyboard smoke check</h2>
+      <div class="panel">
+        <ol>
+          <li>On ChromeOS, enable ChromeVox with <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Z</kbd>.</li>
+          <li>Reload this page and confirm the page title and main heading are announced.</li>
+          <li>Use <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> to reach every workspace link in order.</li>
+          <li>Confirm each link announces its destination and that opening it does not replace this sandbox.</li>
+          <li>Wait for the Atlas status message and confirm changes are announced through the live region.</li>
+          <li>Disable ChromeVox with the same shortcut when finished.</li>
+        </ol>
+        <p class="notice">This is a standards-based accessibility surface, not a privileged ChromeVox API integration. An actual spoken-output check must be completed on the user's ChromeOS session.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>GAIA Atlas sandbox · Local-first · No public sharing or external media relay enabled</p>
+  </footer>
+</body>
+</html>
