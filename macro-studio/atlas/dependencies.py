@@ -15,11 +15,14 @@ DEPENDENCIES: dict[str, tuple[str, ...]] = {
     "omniaudio_ava": ("atlas",),
     "abracadabra_grimoire": ("atlas", "macro_image_studio", "omniaudio_ava", "tcco"),
     "webtv_os": ("atlas",),
-    "relay_airfoils": ("atlas", "tcco"),
+    "relay_airfoils": ("atlas",),
     "github": ("atlas",),
 }
 
+# Exact matches precede prefixes so Atlas-owned validation stays in Atlas,
+# while creative scene operations route to Grimoire.
 OPERATION_OWNER = {
+    "scene.validate": "atlas", "asset.digest": "atlas", "capabilities.list": "atlas",
     "ingest.": "atlas", "scene.": "abracadabra_grimoire",
     "image.": "macro_image_studio", "audio.": "omniaudio_ava",
     "integrity.": "tcco", "codec.": "tcco", "telemetry.": "tcco",
@@ -28,20 +31,25 @@ OPERATION_OWNER = {
     "source.": "github", "pull_request.": "github", "actions.": "github",
 }
 
+# Only operations that actually need the additional integrity subsystem
+# inherit it. Basic local NACA geometry remains independently usable.
+OPERATION_DEPENDENCIES = {
+    "relay.envelope": ("tcco",),
+}
+
 LOCAL_EXECUTORS = {"atlas", "webtv_os", "relay_airfoils"}
-REMOTE_ADAPTERS = set()  # Add a provider only with an implemented, tested adapter.
+REMOTE_ADAPTERS: set[str] = set()  # Register only implemented, tested adapters.
 
 
 def validate_graph(graph: dict[str, tuple[str, ...]] | None = None) -> dict[str, Any]:
-    graph = graph or DEPENDENCIES
+    graph = DEPENDENCIES if graph is None else graph
     nodes = set(graph)
     unknown = sorted({dep for deps in graph.values() for dep in deps if dep not in nodes})
     if unknown:
         return {"valid": False, "error": "unknown dependencies", "unknown": unknown}
-    indegree = {node: 0 for node in nodes}
+    indegree = {node: len(graph[node]) for node in nodes}
     outgoing: dict[str, list[str]] = defaultdict(list)
     for node, deps in graph.items():
-        indegree[node] = len(deps)
         for dep in deps:
             outgoing[dep].append(node)
     queue = deque(sorted(node for node, degree in indegree.items() if degree == 0))
@@ -83,7 +91,8 @@ def dependency_snapshot(registry: dict[str, Any]) -> dict[str, Any]:
         states[provider] = state
         rows.append({
             "provider": provider, "state": state, "depends_on": deps,
-            "blocked_by": blocked_by, "adapter_implemented": provider in LOCAL_EXECUTORS or provider in REMOTE_ADAPTERS,
+            "blocked_by": blocked_by,
+            "adapter_implemented": provider in LOCAL_EXECUTORS or provider in REMOTE_ADAPTERS,
             "endpoint_configured": bool(source.get("endpoint_configured", False)),
         })
     return {"valid_graph": graph_check["valid"], "providers": rows,
@@ -91,19 +100,24 @@ def dependency_snapshot(registry: dict[str, Any]) -> dict[str, Any]:
 
 
 def plan_operation(operation: str, registry: dict[str, Any]) -> dict[str, Any]:
-    owner = next((provider for prefix, provider in OPERATION_OWNER.items() if operation.startswith(prefix)), None)
+    owner = OPERATION_OWNER.get(operation)
+    if owner is None:
+        owner = next((provider for prefix, provider in OPERATION_OWNER.items()
+                      if operation.startswith(prefix) and prefix.endswith(".")), None)
     if owner is None:
         return {"accepted": False, "executable": False, "operation": operation,
                 "reason": "operation has no registered owner"}
     snapshot = dependency_snapshot(registry)
     status = {row["provider"]: row for row in snapshot["providers"]}
+    required = [owner, *DEPENDENCIES[owner], *OPERATION_DEPENDENCIES.get(operation, ())]
+    # Preserve order while removing duplicate requirements.
+    required = list(dict.fromkeys(required))
+    blocked_by = [provider for provider in required if status.get(provider, {}).get("state") != "ready"]
     target = status.get(owner, {})
-    blocked = target.get("state") != "ready"
     return {
-        "accepted": True, "executable": not blocked, "operation": operation,
+        "accepted": True, "executable": not blocked_by, "operation": operation,
         "owner": owner, "state": target.get("state", "missing"),
-        "dependency_chain": target.get("depends_on", []),
-        "blocked_by": target.get("blocked_by", []),
-        "reason": None if not blocked else "provider or one of its dependencies is not operational",
+        "dependency_chain": required, "blocked_by": blocked_by,
+        "reason": None if not blocked_by else "provider or one of its dependencies is not operational",
         "execution": "not_started",
     }
