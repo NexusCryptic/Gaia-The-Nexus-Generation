@@ -8,6 +8,7 @@ import hashlib, json, os, secrets
 from .contracts import new_envelope, validate_envelope
 from .registry import snapshot
 from .dependencies import dependency_snapshot, plan_operation
+from .dispatch import dispatch_local
 from .relay_airfoils import naca4, validate_relay_graph
 from .io import decode_input, encode_output
 
@@ -20,7 +21,7 @@ MAX_BODY = 2 * 1024 * 1024
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "GAIA-Atlas/1.1"
+    server_version = "GAIA-Atlas/1.2"
 
     def _authorized(self):
         if self.client_address[0] in {"127.0.0.1", "::1"} and not TOKEN:
@@ -78,7 +79,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/webtv/app.js":
             return self._static("app.js", "text/javascript; charset=utf-8")
         if path == "/api/atlas/health":
-            return self._json(200, {"ok": True, "service": "gaia-atlas", "version": "1.1.0"})
+            return self._json(200, {"ok": True, "service": "gaia-atlas", "version": "1.2.0"})
         if path == "/api/atlas/capabilities":
             return self._json(200, snapshot())
         if path == "/api/atlas/dependencies":
@@ -97,6 +98,10 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             data = self._read()
+            if path == "/api/atlas/dispatch":
+                result = dispatch_local(data.get("operation"), data.get("payload", {}))
+                status = {"succeeded": 200, "blocked": 409, "rejected": 422, "unimplemented": 501}.get(result["status"], 500)
+                return self._json(status, result)
             if path == "/api/atlas/plan":
                 operation = data.get("operation")
                 if not isinstance(operation, str) or len(operation) > 128:
@@ -133,7 +138,7 @@ def main():
     if HOST not in {"127.0.0.1", "::1", "localhost"} and len(TOKEN) < 32:
         raise SystemExit("Refusing non-loopback bind: GAIA_ATLAS_TOKEN must be at least 32 characters.")
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"GAIA Atlas 1.1.0 listening on http://{HOST}:{PORT}")
+    print(f"GAIA Atlas 1.2.0 listening on http://{HOST}:{PORT}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
