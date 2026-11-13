@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b10">
+<title>GAIA Macro Studio — Omniversal</title>
+<style>
+:root{color-scheme:dark;--bg:#080b10;--panel:#101720;--line:#273746;--gold:#f2ca68;--cyan:#7be4e6;--muted:#9aabb8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#1a2830 0,transparent 42%),var(--bg);color:#edf4f5;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:32px 20px 60px}.eyebrow{color:var(--cyan);font:12px ui-monospace,monospace;letter-spacing:.14em}
+h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.05;color:var(--gold);margin:12px 0}
+.sub{color:var(--muted);max-width:720px}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:18px;margin-top:26px}
+.panel{background:#101720eF;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 50px #0004}
+h2{font-size:1.05rem;color:var(--cyan);margin:0 0 16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;color:#c7d5dc;font-size:.84rem}input,select,textarea{width:100%;margin-top:6px;padding:11px;border:1px solid #344958;border-radius:9px;background:#080e14;color:#f2f6f8;font:inherit}
+textarea{min-height:86px;resize:vertical}.wide{grid-column:1/-1}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{border:1px solid #947b3d;background:#d5b35c;color:#15120a;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+button.secondary{background:#17232d;color:#dce8ec;border-color:#3a5363}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e14;border:1px solid #273746;border-radius:10px;padding:14px;min-height:150px;color:#e6edee}
+.status{font-size:.82rem;color:var(--muted);margin-top:12px}.pill{display:inline-block;border:1px solid #765f30;color:var(--gold);padding:3px 8px;border-radius:99px;font-size:.72rem}
+.item{padding:10px 0;border-bottom:1px solid #263541}.item:last-child{border:0}.item button{margin-top:6px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.fields{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<div class="eyebrow">THE NEXUS GENERATION · VISUAL CREATION SYSTEM</div>
+<h1>GAIA Macro Studio</h1>
+<p class="sub">A local-first macro photography workbench for nature subjects, optics, lighting, composition and reproducible creative briefs.</p>
+<span class="pill">FOUNDATION 0.1.0 · PROVIDER-NEUTRAL</span>
+<div class="layout">
+<section class="panel">
+<h2>01 / Scene & optics</h2>
+<form id="scene">
+<div class="fields">
+<label>Subject category<select name="category"><option value="insect">Insect</option><option value="botanical">Botanical</option><option value="mineral">Mineral</option><option value="abstract">Abstract detail</option></select></label>
+<label>Subject<input name="subject" value="butterfly wing scales" maxlength="100"></label>
+<label>Environment<input name="environment" value="wildflower meadow, soft background"></label>
+<label>Lighting<select name="lighting"><option>soft directional natural light</option><option>diffused overcast light</option><option>backlit translucent detail</option><option>studio focus-stack lighting</option></select></label>
+<label>Lens<input name="lens" value="100mm macro lens"></label>
+<label>Aperture<select name="aperture"><option>f/2.8</option><option selected>f/5.6</option><option>f/8</option><option>f/11</option><option>f/16</option></select></label>
+<label>Magnification<input name="magnification" value="1:1 life-size"></label>
+<label>Aspect ratio<select name="aspect_ratio"><option>3:2</option><option>1:1</option><option>4:3</option><option>16:9</option><option>9:16</option></select></label>
+<label class="wide">Visual mood<input name="mood" value="naturalistic, cinematic, delicate bokeh"></label>
+<label class="wide">Detail priorities<textarea name="detail">iridescent microstructure, authentic scale edges, fine surface texture, realistic color transitions</textarea></label>
+</div>
+<div class="actions"><button type="submit">Compose prompt</button><button class="secondary" type="button" id="save">Save preset</button></div>
+</form>
+<div class="status" id="status" role="status">Connecting to local studio service…</div>
+</section>
+<aside class="panel">
+<h2>02 / Prompt output</h2>
+<pre id="output">Compose a scene to generate a reproducible creative brief.</pre>
+<div class="actions"><button class="secondary" id="copy" type="button">Copy prompt</button></div>
+<h2 style="margin-top:24px">03 / Provider status</h2>
+<p><span class="pill">NOT CONFIGURED</span></p>
+<p class="sub">No image or video provider is connected yet. This build composes and stores prompts; it does not claim to generate media.</p>
+</aside>
+<section class="panel">
+<h2>04 / Saved presets</h2><div id="presets" class="sub">Loading local presets…</div>
+</section>
+<section class="panel">
+<h2>05 / Studio engines</h2>
+<div class="item"><b>NATURE</b> — subject taxonomy and natural-history metadata</div>
+<div class="item"><b>OPTICS</b> — lens, aperture, magnification, depth-of-field planning</div>
+<div class="item"><b>GENESIS</b> — deterministic creative brief composer</div>
+<div class="item"><b>MOTION</b> — planned; provider and renderer adapters not connected</div>
+<div class="item"><b>INTELLIGENCE</b> — planned; evaluation requires real image inputs</div>
+<div class="item"><b>ARCHIVE</b> — local SQLite preset persistence in this release</div>
+<div class="item"><b>NEXUS</b> — local service boundary and health endpoint</div>
+</section>
+</div>
+<p class="status">Local-only service · No external uploads · The Architect / Nexus / Cryptic News LLC · GaiaSSoul</p>
+</main>
+<script>
+const form=document.querySelector("#scene"),output=document.querySelector("#output"),statusEl=document.querySelector("#status");
+let latestPrompt="";
+function sceneData(){return Object.fromEntries(new FormData(form).entries())}
+async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});const data=await r.json();if(!r.ok)throw new Error(data.error||"Request failed");return data}
+form.addEventListener("submit",async e=>{e.preventDefault();try{const d=await api("/api/compose",sceneData());latestPrompt=d.prompt;output.textContent=d.prompt;statusEl.textContent="Prompt composed locally. Generation provider: not configured."}catch(err){statusEl.textContent=err.message}});
+document.querySelector("#copy").addEventListener("click",async()=>{if(!latestPrompt)return;try{await navigator.clipboard.writeText(latestPrompt);statusEl.textContent="Prompt copied."}catch{statusEl.textContent="Clipboard permission unavailable; select and copy the prompt."}});
+document.querySelector("#save").addEventListener("click",async()=>{const name=prompt("Name this preset:");if(!name)return;try{await api("/api/presets",{name,scene:sceneData()});statusEl.textContent="Preset saved to local SQLite.";loadPresets()}catch(err){statusEl.textContent=err.message}});
+async function loadPresets(){try{const d=await api("/api/presets");const root=document.querySelector("#presets");root.replaceChildren();if(!d.presets.length){root.textContent="No presets saved yet.";return}d.presets.forEach(p=>{const el=document.createElement("div");el.className="item";const title=document.createElement("b");title.textContent=p.name;const btn=document.createElement("button");btn.className="secondary";btn.textContent="Load";btn.addEventListener("click",()=>{for(const [k,v] of Object.entries(p.scene)){const field=form.elements.namedItem(k);if(field)field.value=v}statusEl.textContent="Loaded preset: "+p.name});el.append(title,document.createElement("br"),btn);root.append(el)})}catch(err){document.querySelector("#presets").textContent=err.message}}
+api("/api/health").then(d=>{statusEl.textContent="Service online · "+d.service+" "+d.version;loadPresets()}).catch(()=>{statusEl.textContent="Service offline. Start with: python3 macro-studio/app.py";document.querySelector("#presets").textContent="Start the local server to load presets."});
+</script></body></html>

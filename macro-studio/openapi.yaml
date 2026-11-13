@@ -1,0 +1,37 @@
+openapi: 3.1.0
+info:
+  title: GAIA Macro Studio Local API
+  version: 0.2.0
+  description: Loopback-only local service. Provider execution is not configured.
+servers:
+  - url: http://127.0.0.1:8765
+paths:
+  /api/health:
+    get:
+      summary: Service health and provider readiness
+      responses:
+        "200":
+          description: Service status
+  /api/presets:
+    get:
+      summary: List saved local scene presets
+      responses:
+        "200":
+          description: Preset collection
+    post:
+      summary: Save a scene preset
+      responses:
+        "201":
+          description: Preset saved
+        "400":
+          description: Invalid request
+        "409":
+          description: Duplicate preset name
+  /api/compose:
+    post:
+      summary: Validate scene and compose deterministic prompt
+      responses:
+        "200":
+          description: Prompt receipt; not a media generation receipt
+        "400":
+          description: Invalid scene
