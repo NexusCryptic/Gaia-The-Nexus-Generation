@@ -77,6 +77,8 @@ def dependency_snapshot(registry: dict[str, Any]) -> dict[str, Any]:
             state = "ready"
         elif blocked_by:
             state = "blocked"
+        elif base_state == "connector_only":
+            state = "connector_only"
         elif base_state == "configured":
             state = "configured_unverified"
         else:
