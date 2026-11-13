@@ -1,0 +1,29 @@
+name: GAIA Atlas
+on:
+  push:
+    paths:
+      - "macro-studio/atlas/**"
+      - "macro-studio/webtv-os/**"
+      - ".github/workflows/gaia-atlas.yml"
+  pull_request:
+    paths:
+      - "macro-studio/atlas/**"
+      - "macro-studio/webtv-os/**"
+      - ".github/workflows/gaia-atlas.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  atlas-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Atlas tests
+        run: PYTHONPATH=macro-studio python -m unittest discover -s macro-studio/atlas/tests -v
+      - name: Existing Macro Studio tests
+        run: python -m unittest discover -s macro-studio/tests -v
+      - name: Compile all Python modules
+        run: python -m compileall -q macro-studio
