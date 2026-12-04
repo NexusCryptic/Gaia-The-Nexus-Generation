@@ -26,7 +26,6 @@ jobs:
         run: node --test portalbook/tests/*.test.mjs
       - name: Manifest JSON validation
         run: |
-          node -e "JSON.parse(require('fs').readFileSync('portalbook/config/device-profiles.json','utf8'))"
-          node -e "JSON.parse(require('fs').readFileSync('portalbook/schemas/mesh-event.schema.json','utf8'))"
+          node -e "for (const p of ['portalbook/config/device-profiles.json','portalbook/config/source-components.json','portalbook/schemas/mesh-event.schema.json']) JSON.parse(require('fs').readFileSync(p,'utf8'))"
       - name: Installer shell syntax
         run: bash -n portalbook/install/bootstrap.sh
