@@ -3,63 +3,29 @@ program: Nexus-20-Target-Execution
 documentation_gate: true
 review_gate: true
 targets:
-  - id: T01
-    name: Repository Baseline
-    role: architecture
-  - id: T02
-    name: Documentation Spine
-    role: documentation
-  - id: T03
-    name: AI Role Registry
-    role: orchestration
-  - id: T04
-    name: Private Instruction Hub
-    role: orchestration
-  - id: T05
-    name: Task Queue
-    role: orchestration
-  - id: T06
-    name: Delegation Router
-    role: orchestration
-  - id: T07
-    name: Terminal Factory Specification
-    role: systems
-  - id: T08
-    name: Capability Policy
-    role: security
-  - id: T09
-    name: Audit Ledger
-    role: security
-  - id: T10
-    name: Validation Harness
-    role: quality
-  - id: T11
-    name: Editorial Reconstruction
-    role: editorial
-  - id: T12
-    name: Change Intelligence
-    role: quality
-  - id: T13
-    name: Hourly Cycle
-    role: automation
-  - id: T14
-    name: Cross-Agent Handoff
-    role: orchestration
-  - id: T15
-    name: Research Capture
-    role: research
-  - id: T16
-    name: Academic Packaging
-    role: research
-  - id: T17
-    name: Release Gates
-    role: release
-  - id: T18
-    name: Recovery Replay
-    role: resilience
-  - id: T19
-    name: Metrics Telemetry
-    role: observability
-  - id: T20
-    name: Public Readiness
-    role: release
+  - {id: T01, name: Repository Baseline, role: architecture}
+  - {id: T02, name: Documentation Spine, role: documentation}
+  - {id: T03, name: AI Role Registry, role: orchestration}
+  - {id: T04, name: Private Instruction Hub, role: orchestration}
+  - {id: T05, name: Task Queue, role: orchestration}
+  - {id: T06, name: Delegation Router, role: orchestration}
+  - {id: T07, name: Terminal Factory Specification, role: systems}
+  - {id: T08, name: Capability Policy, role: security}
+  - {id: T09, name: Audit Ledger, role: security}
+  - {id: T10, name: Validation Harness, role: quality}
+  - {id: T11, name: Editorial Reconstruction, role: editorial}
+  - {id: T12, name: Change Intelligence, role: quality}
+  - {id: T13, name: Hourly Cycle, role: automation}
+  - {id: T14, name: Cross-Agent Handoff, role: orchestration}
+  - {id: T15, name: Research Capture, role: research}
+  - {id: T16, name: Academic Packaging, role: research}
+  - {id: T17, name: Release Gates, role: release}
+  - {id: T18, name: Recovery Replay, role: resilience}
+  - {id: T19, name: Metrics Telemetry, role: observability}
+  - {id: T20, name: Public Readiness, role: release}
+  - {id: T21, name: PortalBook Local Runtime, role: systems}
+  - {id: T22, name: AbsorbedInfinity Perception Canvas, role: interface}
+  - {id: T23, name: TCCO Device Telemetry, role: observability}
+  - {id: T24, name: Cross-Device Mesh Contract, role: security}
+  - {id: T25, name: Device Capability Inventory, role: systems}
+  - {id: T26, name: PortalBook Runtime Validation, role: quality}

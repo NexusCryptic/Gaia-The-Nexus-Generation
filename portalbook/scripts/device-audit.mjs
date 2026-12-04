@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+import os from "node:os";import fs from "node:fs";import fsp from "node:fs/promises";import path from "node:path";import crypto from "node:crypto";import{execFileSync}from"node:child_process";
+const names=process.platform==="win32"?["node","npm","git","python","py","ssh","tailscale"]:["node","npm","git","python3","python","ffmpeg","ffprobe","ssh","tailscale","termux-info","adb"];
+function locate(n){try{return execFileSync(process.platform==="win32"?"where.exe":"which",[n],{encoding:"utf8",stdio:["ignore","pipe","ignore"]}).split(/\r?\n/)[0].trim()}catch{return null}}
+const binaries=names.map(name=>{const p=locate(name);let sha256=null;if(p)try{sha256=crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex")}catch{}return{name,available:!!p,path:p,sha256}});
+const termux=!!process.env.PREFIX?.includes("com.termux"),crostini=process.platform==="linux"&&(fs.existsSync("/dev/.cros_milestone")||!!process.env.CROS_USER_ID_HASH);
+const report={schema:"nexus.device-audit.v1",capturedAt:new Date().toISOString(),node:{hostname:os.hostname(),platform:process.platform,release:os.release(),arch:os.arch(),cpus:os.cpus().length,totalMemoryBytes:os.totalmem()},profile:termux?"android-termux":crostini?"chromeos-crostini":process.platform==="win32"?"windows":process.platform,binaries,policy:"inventory-only; no binary copied, package installed or secret collected"};
+const dir=path.join(process.env.PORTALBOOK_HOME||path.join(os.homedir(),".local/state/gaia-portalbook"),"evidence");await fsp.mkdir(dir,{recursive:true,mode:0o700});const out=path.join(dir,"device-audit.json");await fsp.writeFile(out,JSON.stringify(report,null,2)+"\n",{mode:0o600});console.log(JSON.stringify({...report,output:out},null,2));

@@ -1,0 +1,32 @@
+name: PortalBook Runtime CI
+on:
+  push:
+    paths: ["portalbook/**", "golden-army/web/**", ".github/workflows/portalbook-ci.yml"]
+  pull_request:
+    paths: ["portalbook/**", "golden-army/web/**", ".github/workflows/portalbook-ci.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax checks
+        run: |
+          node --check portalbook/runtime/server.mjs
+          node --check portalbook/runtime/geometry.mjs
+          node --check portalbook/ui/app.mjs
+          node --check portalbook/scripts/device-audit.mjs
+      - name: Geometry tests
+        run: node --test portalbook/tests/*.test.mjs
+      - name: Manifest JSON validation
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('portalbook/config/device-profiles.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('portalbook/schemas/mesh-event.schema.json','utf8'))"
+      - name: Installer shell syntax
+        run: bash -n portalbook/install/bootstrap.sh
