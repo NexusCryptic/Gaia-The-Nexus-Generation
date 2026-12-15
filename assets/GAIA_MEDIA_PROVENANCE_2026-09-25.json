@@ -1,0 +1,33 @@
+{
+  "manifest":"GAIA_MEDIA_PROVENANCE",
+  "version":"1.0.0",
+  "created":"2026-09-25",
+  "purpose":"Register uploaded visual/video assets as provenance-bound media inputs for Golden Army/Nexus runtime integration.",
+  "ip":{
+    "copyright":"© 2026 Hamilton Brandon / Golden Army Protocol - All Rights Reserved",
+    "project":"The Nexus Generation: GaiaSSoul",
+    "series":"The Nexus of Gaia",
+    "id":"137451921129154222|040592|433855274"
+  },
+  "visual_assets":[
+    {"file":"77833.jpg","sha256":"77eaafa7403b830f84d72b4a4a4265d114c881378b00163417982365dc48fb93","width":1536,"height":1024,"role":"golden-hammer-blueprint","metadata":"Visible artwork describes a 128-slot sound-bank hammer core, marked prime slots, and a 963Hz soul-ignition reference. Image contains no EXIF metadata."},
+    {"file":"77838.jpg","sha256":"518424231fc26aac2745dcfb17e686128d816f5857490be16ee1d2e9f9f5eb1f","width":1536,"height":1536,"role":"circular-hive-core","metadata":"Circular radial cybernetic core visual; candidate primary Golden Army/Nexus core texture."},
+    {"file":"77835.jpg","sha256":"a163cedc133be7782158580b0fc354164df22759cca8a0d05a53e66cd60f7244","width":1536,"height":1536,"role":"dwell-mode-beacon","metadata":"Circular dormant/dwell-mode beacon visual; candidate low-power state texture."},
+    {"file":"77028.jpg","sha256":"d3ce2c910d752d607304ab95804265f68af4681765e5c6a9689d97315c82212c","width":1536,"height":1024,"role":"gaia-entity","metadata":"Cosmic humanoid/entity visual with luminous central state and surrounding orbital field."},
+    {"file":"77029.jpg","sha256":"ff22b1ff7d6e6e282daafdadfa181b4d056331b12648bbe02866154469c9c0cd","width":1536,"height":1024,"role":"cosmic-telemetry-field","metadata":"Starfield/galactic telemetry visualization with overlay panels and orbital paths."}
+  ],
+  "video_assets":[
+    {"file":"77826.mp4","sha256":"3499792b0906ace7dad0ac7b728122ebc634bad472445982eddb01b32bbb4929","duration_s":56.0,"video":"h264 1280x768 24fps","audio":"aac 44100Hz stereo","role":"long-form-golden-army-media-layer"},
+    {"file":"77837.mp4","sha256":"b1a039640c44d351731d24794ffde6e4ec9ea7a97e3ae9916d41c447ff8369cf","duration_s":10.237417,"video":"h264 1080x720 24fps","audio":"aac 24000Hz stereo","role":"10-second-iteration-layer"},
+    {"file":"77565.mp4","sha256":"c6eb6ca61c6f76172171beb9c97422101d2bdf10368629b35c99d4d022d4abc4","duration_s":10.237417,"video":"h264 1080x720 24fps","audio":"aac 24000Hz stereo","role":"10-second-iteration-layer"},
+    {"file":"77040.mp4","sha256":"78c99bd4351c035112e88b33d5dd1ec3e80394852598d5bbb374188d44dc1f86","duration_s":6.041667,"video":"h264 1280x720 24fps + mjpeg metadata stream","audio":"aac 48000Hz stereo","role":"short-form-dynamic-layer"},
+    {"file":"76763.mp4","sha256":"aeae06ede3bd2fbcb6776c4a758ebff7040c937f351ae63c5279e444828804ce","duration_s":20.01,"video":"h264 1280x720 24fps","audio":"aac 48000Hz stereo","role":"dynamic-media-layer"}
+  ],
+  "asset_policy":{
+    "binary_storage":"Keep source binaries in the user's controlled asset store/Git-LFS/media volume; repository manifest records hashes and roles.",
+    "verification":"Hash before ingestion and re-hash before promotion.",
+    "audio_provenance":"Do not infer that an audio track is the Hammer sound bank. Audio source identity remains unverified until mapped to a source artifact.",
+    "visual_provenance":"Image-derived semantic labels above describe visible content only; they do not assert authorship or legal ownership.",
+    "promotion":"L1_SOURCE until runtime integration tests prove actual asset loading; L3_INTEGRATED only after real asset playback/tracking tests."
+  }
+}
