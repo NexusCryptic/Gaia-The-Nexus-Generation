@@ -52,6 +52,10 @@ test("default adapter registry exposes stable identifiers",()=>{
  assert.ok(ids.includes("visual.bidirectional"));assert.ok(ids.includes("screen.tracking"));
  assert.ok(ids.includes("android.accessibility.service"));assert.ok(ids.includes("chromeos.accessibility.bridge"));assert.ok(ids.includes("desktop.accessibility.bridge"));
 });
+test("high-frequency pointer and interim speech telemetry stays out of durable provenance",()=>{
+ const runtime=new GoldenArmyIntegratedRuntime();runtime.bus.emit("screen.pointer",{x:1,y:2});runtime.bus.emit("speech.interim",{text:"partial"});
+ assert.equal(runtime.ledger.records.length,0);runtime.bus.emit("speech.final",{text:"complete"});assert.equal(runtime.ledger.records.length,1);
+});
 test("Golden Army event bus records and dispatches events",()=>{
  const bus=new EventBus();let seen=null;bus.on("node.ready",e=>seen=e);const event=bus.emit("node.ready",{nodeId:"test"});
  assert.equal(seen.id,event.id);assert.equal(seen.payload.nodeId,"test");
