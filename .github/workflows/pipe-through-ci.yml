@@ -1,0 +1,26 @@
+name: Golden Army Pipe Through CI
+on:
+  push:
+    paths: ["runtime/**", "docs/PIPE_THROUGH_*.md", ".github/workflows/pipe-through-ci.yml"]
+  pull_request:
+    paths: ["runtime/**", "docs/PIPE_THROUGH_*.md", ".github/workflows/pipe-through-ci.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax checks
+        run: |
+          node --check runtime/GoldenArmy_Nexus_Integrated_Runtime_v1.js
+          node --check runtime/GoldenArmy_AssetBridge_v1.js
+          node --check runtime/GoldenHammer_SoundBank_v1.js
+          node --check runtime/MicroDotBeaconTracker_v1.js
+      - name: Runtime tests
+        run: node --test runtime/tests/*.test.mjs
