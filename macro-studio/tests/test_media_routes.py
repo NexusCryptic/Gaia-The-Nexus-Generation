@@ -64,6 +64,26 @@ class MacroStudioMediaRouteTests(unittest.TestCase):
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0]["receipt"]["source"]["sha256"], "a" * 64)
 
+    def test_optics_api_computes_dof_fov_focus_stack_and_exposure(self):
+        payload = {
+            "aperture_f_number": 5.6,
+            "circle_of_confusion_mm": 0.03,
+            "magnification": 1.0,
+            "sensor_width_mm": 36,
+            "sensor_height_mm": 24,
+            "subject_depth_mm": 2,
+            "overlap": 0.25,
+            "from_f_number": 5.6,
+            "to_f_number": 8,
+        }
+        request = Request(self.base + "/api/optics/estimate", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"}, method="POST")
+        with urlopen(request) as response:
+            result = json.loads(response.read())
+        self.assertAlmostEqual(result["depth_of_field_mm"], 0.672)
+        self.assertEqual(result["field_of_view_mm"], {"width_mm": 36.0, "height_mm": 24.0})
+        self.assertEqual(result["focus_stack"]["frames"], 4)
+        self.assertLess(result["exposure_compensation_stops"], 0)
+
     def test_media_receipt_rejects_invalid_digest(self):
         receipt = {
             "schema": "gaia.media.receipt.v1",
