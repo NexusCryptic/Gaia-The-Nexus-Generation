@@ -211,16 +211,23 @@ class Handler(BaseHTTPRequestHandler):
                 scene = validate_scene(payload)
                 return self.send_json(200, {"prompt": compose_prompt(scene), "scene": scene, "generation": "not_configured"})
             if path == "/api/optics/estimate":
+                dof = optics.macro_depth_of_field_mm(
+                    payload.get("aperture_f_number"), payload.get("circle_of_confusion_mm"),
+                    payload.get("magnification"))
                 result = {
-                    "depth_of_field_mm": optics.macro_depth_of_field_mm(
-                        payload.get("aperture_f_number"), payload.get("circle_of_confusion_mm"),
-                        payload.get("magnification")),
+                    "depth_of_field_mm": dof,
                     "field_of_view_mm": optics.field_of_view_mm(
                         payload.get("sensor_width_mm"), payload.get("sensor_height_mm"),
                         payload.get("magnification")),
                     "model": "first_order_macro_approximation",
-                    "limitations": "Pupil magnification, focus breathing, distortion and lens design are not modeled."
+                    "limitations": "Pupil magnification, focus breathing, distortion, diffraction and lens design are not modeled."
                 }
+                if "subject_depth_mm" in payload:
+                    result["focus_stack"] = optics.focus_stack_estimate(
+                        payload.get("subject_depth_mm"), dof, payload.get("overlap", 0.25))
+                if "from_f_number" in payload and "to_f_number" in payload:
+                    result["exposure_compensation_stops"] = optics.exposure_compensation_stops(
+                        payload.get("from_f_number"), payload.get("to_f_number"))
                 return self.send_json(200, result)
             if path == "/api/presets":
                 result = save_preset(payload.get("name"), payload.get("scene"))
