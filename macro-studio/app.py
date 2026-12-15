@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import mimetypes
 import os
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -120,6 +121,24 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200, {"ok": True, "service": "gaia-macro-studio", "version": "0.1.0", "provider": "not_configured"})
         if path == "/api/presets":
             return self.send_json(200, {"presets": list_presets()})
+        if path.startswith("/lattice/"):
+            relative = path.removeprefix("/lattice/") or "index.html"
+            lattice_root = (ROOT / "lattice").resolve()
+            target = (lattice_root / relative).resolve()
+            if target != lattice_root and lattice_root not in target.parents:
+                return self.send_json(403, {"error": "Path is outside the lattice asset root"})
+            if target.is_dir():
+                target = target / "index.html"
+            if not target.is_file():
+                return self.send_json(404, {"error": "Lattice asset not found"})
+            body = target.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", (mimetypes.guess_type(target.name)[0] or "application/octet-stream"))
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return self.wfile.write(body)
         if path in {"/", "/index.html"}:
             target = ROOT / "index.html"
             body = target.read_bytes()
