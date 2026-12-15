@@ -8,11 +8,11 @@ GAIA Macro Studio joins the macro/optics composer, local media stages, Golden Ar
 
 ## Start Macro Studio
 
-From the repository root:
+From the repository root, start both local services with:
 
-    python3 macro-studio/app.py
+    bash macro-studio/start-stack.sh
 
-Open http://127.0.0.1:8765/. The server binds to loopback only.
+This starts Macro Studio and the separate PortalBook daemon in the background, writes PID and log files, and returns to the current shell. Both services bind to loopback only. To start only Macro Studio, run python3 macro-studio/app.py.
 
 ## Workbenches
 
