@@ -39,6 +39,12 @@ class MacroStudioMediaRouteTests(unittest.TestCase):
                     self.assertEqual(response.status, 200)
                     self.assertIn(marker, response.read().decode("utf-8"))
 
+    def test_media_page_exposes_receipt_history(self):
+        with urlopen(self.base + "/media/") as response:
+            page = response.read().decode("utf-8")
+        self.assertIn('id="loadHistory"', page)
+        self.assertIn('id="historyView"', page)
+
     def test_static_mount_rejects_path_traversal(self):
         with self.assertRaises(HTTPError) as error:
             urlopen(self.base + "/media/%2e%2e/app.py")
