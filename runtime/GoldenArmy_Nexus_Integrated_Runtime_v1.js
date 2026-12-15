@@ -72,7 +72,7 @@ export class SpeechOutputAdapter{
   cancel(){this.synthesis?.cancel?.();this.bus.emit("speech.output.cancelled",{});}
 }
 export class VisualBidirectionalAdapter{
-  constructor({canvas,video=null,bus=new EventBus()}={}){this.canvas=canvas;this.video=video;this.bus=bus;this.stream=null;this.worker=null;}
+  constructor({canvas,video=null,bus=new EventBus()}={}){this.id='visual.bidirectional';this.canvas=canvas;this.video=video;this.bus=bus;this.stream=null;this.worker=null;}
   async captureScreen(){if(!navigator.mediaDevices?.getDisplayMedia)throw new Error('Screen capture unavailable.');this.stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:60}},audio:true});if(this.video){this.video.srcObject=this.stream;await this.video.play().catch(()=>{});}this.bus.emit('screen.capture.started',{tracks:this.stream.getTracks().map(t=>t.kind)});return this.stream;}
   stopScreen(){this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;this.bus.emit('screen.capture.stopped');}
   async attachOffscreenRenderer(renderFn){
@@ -105,7 +105,7 @@ export class AndroidAccessibilityAdapter extends AccessibilityAdapter{constructo
 export class ChromeOSAccessibilityAdapter extends AccessibilityAdapter{constructor(opts={}){super({id:'chromeos.accessibility.bridge',...opts});}}
 export class DesktopAccessibilityAdapter extends AccessibilityAdapter{constructor(opts={}){super({id:'desktop.accessibility.bridge',...opts});}}
 export class ScreenTrackingAdapter{
-  constructor({bus=new EventBus()}={}){this.bus=bus;this.running=false;this.last={x:0,y:0,w:0,h:0};}
+  constructor({bus=new EventBus()}={}){this.id='screen.tracking';this.bus=bus;this.running=false;this.last={x:0,y:0,w:0,h:0};}
   attach(el){if(!el)throw new Error('Tracking target required.');const move=e=>{this.last={x:e.clientX,y:e.clientY,w:globalThis.innerWidth||0,h:globalThis.innerHeight||0};this.bus.emit('screen.pointer',{...this.last});};el.addEventListener('pointermove',move,{passive:true});this.running=true;return()=>el.removeEventListener('pointermove',move);}
 }
 export class AdapterRegistry{
