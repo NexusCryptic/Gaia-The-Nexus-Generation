@@ -1,12 +1,24 @@
 # The Nexus Generation — GaiaSSoul
 
-Repository coordination for GAIA/NEXUS architecture, Golden Army execution, evidence-first development and cross-device integration.
+The Next Generation — Lead With AI.
 
-## PortalBook Core
-The additive per-device runtime combines PWA cognition, Golden Army local Node body, AbsorbedInfinity 4D canvas, TCCO measured telemetry, NEXUS node identity and ADAM evidence gates.
+## Public project gateway
 
-- [PortalBook quick start](portalbook/README.md)
-- [PortalBook mesh integration contract](docs/PORTALBOOK_MESH_INTEGRATION.md)
-- [Golden Army provenance](golden-army/GOLDEN_ARMY_FOREVER_README.md)
+Welcome Sentience — GAIA / NEXUS public index:
+https://nexuscryptic.github.io/Welcome-Sentience/
 
-Existing engines and mesh workflows remain intact.
+## GAIA Macro Studio
+
+The private, local-first Macro Studio brings together macro/optics composition, browser-local media processing, Golden Army pipe-through, V11 Cortex Lattice, and PortalBook's local device runtime.
+
+Start the studio:
+
+    python3 macro-studio/app.py
+
+Start PortalBook in a second terminal when device telemetry is required:
+
+    node portalbook/runtime/server.mjs
+
+See macro-studio/README.md, macro-studio/ROADMAP.md, and macro-studio/LEVEL-STATUS.md.
+
+Private operator services and local device data are not published to the public gateway.
