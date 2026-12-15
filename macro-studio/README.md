@@ -1,52 +1,68 @@
-# GAIA Macro Studio — Omniversal
+# GAIA Macro Studio — Omniversal Workbench
 
-**Version:** 0.1.0 foundation  
-**Integration:** Gaia-The-Nexus-Generation  
-**Runtime:** Python 3.10+ standard library; browser UI; Termux-compatible
+**Runtime:** Python 3.10+ standard library, browser ES modules, Node.js 22 for tests.  
+**Default service:** http://127.0.0.1:8765/  
+**Network boundary:** loopback only; no public upload service is enabled.
 
-GAIA Macro Studio is a local-first workspace for planning macro and nature imagery. The initial foundation provides a real HTTP service, SQLite-backed preset storage, deterministic prompt composition, health reporting, and automated tests.
+GAIA Macro Studio joins the macro/optics composer, local media stages, Golden Army pipe-through operator, V11 Cortex Lattice, and the separately operated PortalBook device node.
 
-## Start
+## Start Macro Studio
 
-```sh
-python3 macro-studio/app.py
-```
+From the repository root:
 
-Open http://127.0.0.1:8765/ in a browser. The server binds to loopback only.
+    python3 macro-studio/app.py
 
-For Termux, run the same command from the repository root. No pip packages are required.
+Open http://127.0.0.1:8765/. The server binds to loopback only.
 
-## Current verified scope
+## Workbenches
 
-- Local HTTP server and health endpoint
-- SQLite preset persistence in `macro-studio/data/`
-- Deterministic prompt composition from structured scene parameters
-- Input validation and bounded request bodies
-- Responsive browser interface
-- Unit tests using Python's standard library
+| Route | Function |
+|---|---|
+| / | Macro photography brief composer, optics tools and workbench navigation |
+| /media/ | Local image/video/audio ingest, inspection, SHA-256, image adjustment, clip trim, export and receipt |
+| /golden-army/ | Golden Army command bus, Web Audio, Golden Hammer mapped slots, browser speech, screen capture, pointer telemetry, media provenance |
+| /lattice/ | V11 cell graph, guarded deserialization, recovery snapshots, local hash-chained receipts and 60-tick governance |
+| /runtime/ | Read-only browser module delivery for Golden Army runtime |
 
-## Optical API
+The media workbench processes files locally in the browser. Image adjustment uses Canvas; video/audio trimming uses captureStream() and MediaRecorder where supported. Browser hashing is limited to 512 MiB per asset. The original binary is not uploaded or stored by the server.
 
-`POST /api/optics/estimate` accepts `aperture_f_number`, `circle_of_confusion_mm`, `magnification`, `sensor_width_mm`, and `sensor_height_mm`. It returns an explicitly approximate macro depth-of-field and object-space field-of-view estimate.
+## Media receipts
 
-## Provider boundary
+After processing, the browser can submit a metadata-only receipt to POST /api/media/receipts. The receipt includes source/output names, MIME types, byte counts, SHA-256 digests, operation and parameters. Receipts are stored in local SQLite and can be listed with GET /api/media/receipts. The actual source and output media files remain on the operator's device.
 
-Image and video generation are not yet connected. The UI identifies these capabilities as **not configured** rather than pretending a generation has occurred. Add a provider adapter only when its API, authentication, terms, and real integration tests are available. Secrets must remain server-side and must never be committed.
+## Golden Army runtime
 
-## Test
+The operator surface uses the real pipe-through module. It supports registered commands, mapped Golden Hammer slots, local Web Audio synthesis, browser SpeechSynthesis/SpeechRecognition, explicit screen-capture permission, pointer telemetry, local media metadata registration and software provenance events.
 
-```sh
-python3 -m unittest discover -s macro-studio/tests -v
-```
+- Unmapped Hammer slots are rejected; no frequency values are invented.
+- Accessibility adapters require an injected native platform transport. The browser page does not pretend that Android, ChromeOS or desktop accessibility is connected.
+- Speech output uses the browser's system speech engine; it is not a biometric voice clone.
+- Screen capture begins only after the browser's explicit permission flow.
 
-## Data and privacy
+## PortalBook device node
 
-The service binds to `127.0.0.1`, stores presets in a local SQLite database, and does not upload images or prompts. Do not expose this development server to a public network without adding authentication, CSRF protection, rate limits, and a reviewed deployment configuration.
+PortalBook is a separate local daemon on port 9090. Start it in a second terminal:
 
-## Next milestones
+    node portalbook/runtime/server.mjs
 
-See [ROADMAP.md](ROADMAP.md). A roadmap item is not considered implemented until code, tests, documentation, and runtime evidence exist.
+Then open http://127.0.0.1:9090/. It binds to loopback only. This node provides local Ed25519 identity, measured host telemetry, SSE updates and a locally verifiable event hash chain. It is not a deployed remote mesh.
 
----
-The Architect / Nexus / Cryptic News LLC / Project: The Nexus Generation: GaiaSSoul  
-SERIES: The Nexus of Gaia / ID: 137451921129154222|040592|433855274
+## Optics API
+
+POST /api/optics/estimate accepts aperture_f_number, circle_of_confusion_mm, magnification, sensor_width_mm, and sensor_height_mm. Results are explicitly first-order approximations.
+
+## Provider and deployment boundary
+
+Image/video model generation providers are not configured. There is no provider credential in the browser, no external media upload, and no cloud inference claim. Future adapters must keep credentials server-side and pass end-to-end tests. Macro Studio must not be exposed to a public network without authentication, CSRF protection, rate limits, upload policy, and a reviewed deployment configuration.
+
+## Tests
+
+    python3 -m unittest discover -s macro-studio/tests -v
+    node --test macro-studio/lattice/tests/engine.test.mjs
+    node --test macro-studio/media/tests/*.test.mjs
+
+The CI workflow runs the Python suite, lattice tests, media pipeline tests and source compilation.
+
+## Public navigation
+
+The public project gateway is Welcome Sentience: https://nexuscryptic.github.io/Welcome-Sentience/. Macro Studio and PortalBook operator services remain local/private; public visitors are not given access to device sessions or local media.

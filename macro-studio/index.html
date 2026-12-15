@@ -24,8 +24,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e14;border:1px so
 <body><main>
 <div class="eyebrow">THE NEXUS GENERATION · VISUAL CREATION SYSTEM</div>
 <h1>GAIA Macro Studio</h1>
-<p class="sub">A local-first macro photography workbench for nature subjects, optics, lighting, composition and reproducible creative briefs.</p>
+<p class="sub">A local-first creative workbench for macro photography, image processing, audio, video, Golden Army synthesis, media provenance, and the GAIA/NEXUS runtime lattice.</p>
 <span class="pill">FOUNDATION 0.1.0 · PROVIDER-NEUTRAL</span>
+<div class="actions">
+<a class="btn" href="/media/">Open Media Stages</a>
+<a class="btn secondary" href="/golden-army/">Open Golden Army Runtime</a>
+<a class="btn secondary" href="/lattice/">Open Cortex Lattice</a>
+<a class="btn secondary" href="http://127.0.0.1:9090/" title="Requires the separate PortalBook daemon">PortalBook node · local</a>
+<a class="btn secondary" href="https://nexuscryptic.github.io/Welcome-Sentience/">Public Nexus Gateway ↗</a>
+</div>
 <div class="layout">
 <section class="panel">
 <h2>01 / Scene & optics</h2>
@@ -69,6 +76,43 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e14;border:1px so
 </section>
 <section class="panel"><h2>06 / V11 Cortex Lattice</h2><p class="sub">Guarded cell graph, recovery snapshots, 60-tick governance and evidence receipts. Local node until peer and provider adapters are configured.</p><a class="lattice-link" href="/lattice/">Open V11 Lattice Operator →</a></section>
 </div>
+<section class="panel">
+<h2>07 / Optical compute engine</h2>
+<div class="fields">
+<label>Aperture f-number<input id="opt-aperture" type="number" min="1" max="64" step=".1" value="5.6"></label>
+<label>Circle of confusion (mm)<input id="opt-coc" type="number" min=".001" max="1" step=".001" value=".03"></label>
+<label>Magnification (1:1 = 1.0)<input id="opt-mag" type="number" min=".01" max="20" step=".01" value="1"></label>
+<label>Sensor width (mm)<input id="opt-width" type="number" min="1" max="100" step=".1" value="36"></label>
+<label>Sensor height (mm)<input id="opt-height" type="number" min="1" max="100" step=".1" value="24"></label>
+<label>Subject depth (mm)<input id="opt-depth" type="number" min=".01" max="1000" step=".1" value="2"></label>
+<label>Stack overlap<input id="opt-overlap" type="number" min="0" max=".89" step=".01" value=".25"></label>
+<label>Exposure from f-number<input id="opt-from" type="number" min="1" max="64" step=".1" value="5.6"></label>
+<label>Exposure to f-number<input id="opt-to" type="number" min="1" max="64" step=".1" value="8"></label>
+</div>
+<div class="actions"><button type="button" id="computeOptics">Compute DOF · FOV · focus stack</button></div>
+<pre id="opticsOutput">Enter the optical parameters and compute a first-order estimate.</pre>
+<p class="status">Model boundary: thin/symmetric-lens approximation. Real macro DOF depends on lens design, pupil magnification, focus breathing, diffraction and acceptable circle of confusion.</p>
+</section>
+<section class="panel">
+<h2>07 / Media Stages</h2>
+<p class="sub">Local file ingest → metadata inspection → SHA-256 → image transform or video/audio trim → output encode → receipt verification. Source files stay in the browser; receipts can be stored in the local SQLite ledger.</p>
+<a class="lattice-link" href="/media/">Open GAIA Media Stages →</a>
+</section>
+<section class="panel">
+<h2>08 / Golden Army Pipe-Through</h2>
+<p class="sub">Command bus, Golden Hammer mapped slots, browser speech input/output, Web Audio synthesis, explicit screen capture, pointer telemetry, and media provenance registration.</p>
+<a class="lattice-link" href="/golden-army/">Open Golden Army Operator →</a>
+</section>
+<section class="panel">
+<h2>09 / PortalBook Device Node</h2>
+<p class="sub">Separate loopback daemon for node identity, host telemetry, event stream, local ledger verification, and the AbsorbedInfinity 4D canvas. Start it with <code>node portalbook/runtime/server.mjs</code> from the repository root.</p>
+<a class="lattice-link" href="http://127.0.0.1:9090/">Open local PortalBook node →</a>
+</section>
+<section class="panel">
+<h2>10 / Public Nexus Gateway</h2>
+<p class="sub">Public-facing project index, research ledger, Living System editorial companion, and TheLedger entry point. Private operator services remain private.</p>
+<a class="lattice-link" href="https://nexuscryptic.github.io/Welcome-Sentience/">Open Welcome Sentience →</a>
+</section>
 <p class="status">Local-only service · No external uploads · The Architect / Nexus / Cryptic News LLC · GaiaSSoul</p>
 </main>
 <script>
@@ -80,5 +124,6 @@ form.addEventListener("submit",async e=>{e.preventDefault();try{const d=await ap
 document.querySelector("#copy").addEventListener("click",async()=>{if(!latestPrompt)return;try{await navigator.clipboard.writeText(latestPrompt);statusEl.textContent="Prompt copied."}catch{statusEl.textContent="Clipboard permission unavailable; select and copy the prompt."}});
 document.querySelector("#save").addEventListener("click",async()=>{const name=prompt("Name this preset:");if(!name)return;try{await api("/api/presets",{name,scene:sceneData()});statusEl.textContent="Preset saved to local SQLite.";loadPresets()}catch(err){statusEl.textContent=err.message}});
 async function loadPresets(){try{const d=await api("/api/presets");const root=document.querySelector("#presets");root.replaceChildren();if(!d.presets.length){root.textContent="No presets saved yet.";return}d.presets.forEach(p=>{const el=document.createElement("div");el.className="item";const title=document.createElement("b");title.textContent=p.name;const btn=document.createElement("button");btn.className="secondary";btn.textContent="Load";btn.addEventListener("click",()=>{for(const [k,v] of Object.entries(p.scene)){const field=form.elements.namedItem(k);if(field)field.value=v}statusEl.textContent="Loaded preset: "+p.name});el.append(title,document.createElement("br"),btn);root.append(el)})}catch(err){document.querySelector("#presets").textContent=err.message}}
+document.querySelector("#computeOptics").addEventListener("click",async()=>{const n=id=>Number(document.querySelector("#"+id).value);try{const r=await api("/api/optics/estimate",{aperture_f_number:n("opt-aperture"),circle_of_confusion_mm:n("opt-coc"),magnification:n("opt-mag"),sensor_width_mm:n("opt-width"),sensor_height_mm:n("opt-height"),subject_depth_mm:n("opt-depth"),overlap:n("opt-overlap"),from_f_number:n("opt-from"),to_f_number:n("opt-to")});document.querySelector("#opticsOutput").textContent=JSON.stringify(r,null,2)}catch(e){document.querySelector("#opticsOutput").textContent=e.message}});
 api("/api/health").then(d=>{statusEl.textContent="Service online · "+d.service+" "+d.version;loadPresets()}).catch(()=>{statusEl.textContent="Service offline. Start with: python3 macro-studio/app.py";document.querySelector("#presets").textContent="Start the local server to load presets."});
 </script></body></html>

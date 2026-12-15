@@ -72,7 +72,7 @@ export class SpeechOutputAdapter{
   cancel(){this.synthesis?.cancel?.();this.bus.emit("speech.output.cancelled",{});}
 }
 export class VisualBidirectionalAdapter{
-  constructor({canvas,video=null,bus=new EventBus()}={}){this.canvas=canvas;this.video=video;this.bus=bus;this.stream=null;this.worker=null;}
+  constructor({canvas,video=null,bus=new EventBus()}={}){this.id='visual.bidirectional';this.canvas=canvas;this.video=video;this.bus=bus;this.stream=null;this.worker=null;}
   async captureScreen(){if(!navigator.mediaDevices?.getDisplayMedia)throw new Error('Screen capture unavailable.');this.stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:60}},audio:true});if(this.video){this.video.srcObject=this.stream;await this.video.play().catch(()=>{});}this.bus.emit('screen.capture.started',{tracks:this.stream.getTracks().map(t=>t.kind)});return this.stream;}
   stopScreen(){this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;this.bus.emit('screen.capture.stopped');}
   async attachOffscreenRenderer(renderFn){
@@ -105,7 +105,7 @@ export class AndroidAccessibilityAdapter extends AccessibilityAdapter{constructo
 export class ChromeOSAccessibilityAdapter extends AccessibilityAdapter{constructor(opts={}){super({id:'chromeos.accessibility.bridge',...opts});}}
 export class DesktopAccessibilityAdapter extends AccessibilityAdapter{constructor(opts={}){super({id:'desktop.accessibility.bridge',...opts});}}
 export class ScreenTrackingAdapter{
-  constructor({bus=new EventBus()}={}){this.bus=bus;this.running=false;this.last={x:0,y:0,w:0,h:0};}
+  constructor({bus=new EventBus()}={}){this.id='screen.tracking';this.bus=bus;this.running=false;this.last={x:0,y:0,w:0,h:0};}
   attach(el){if(!el)throw new Error('Tracking target required.');const move=e=>{this.last={x:e.clientX,y:e.clientY,w:globalThis.innerWidth||0,h:globalThis.innerHeight||0};this.bus.emit('screen.pointer',{...this.last});};el.addEventListener('pointermove',move,{passive:true});this.running=true;return()=>el.removeEventListener('pointermove',move);}
 }
 export class AdapterRegistry{
@@ -113,7 +113,7 @@ export class AdapterRegistry{
   installDefaults({canvas,video}={}){this.pipe.registerAdapter(new VisualBidirectionalAdapter({canvas,video,bus:this.pipe.bus}));this.pipe.registerAdapter(new ScreenTrackingAdapter({bus:this.pipe.bus}));this.pipe.registerAdapter(new AndroidAccessibilityAdapter({bus:this.pipe.bus}));this.pipe.registerAdapter(new ChromeOSAccessibilityAdapter({bus:this.pipe.bus}));this.pipe.registerAdapter(new DesktopAccessibilityAdapter({bus:this.pipe.bus}));}
 }
 export class GoldenArmyIntegratedRuntime{
-  constructor(opts={}){this.bus=new EventBus();this.ledger=new ProvenanceLedger();this.pipe=new PipeThrough({bus:this.bus,ledger:this.ledger});this.synth=new NexusSynth({bus:this.bus});this.speech=new SpeechAdapter({bus:this.bus,lang:opts.lang||'en-US'});this.speechOutput=new SpeechOutputAdapter({bus:this.bus});this.adapters=new AdapterRegistry(this.pipe);this.neural={energy:.5,coherence:.5,focus:.5,damp:.1};this.bus.on('*',e=>this.ledger.append(e.type,e.payload));}
+  constructor(opts={}){this.bus=new EventBus();this.ledger=new ProvenanceLedger();this.pipe=new PipeThrough({bus:this.bus,ledger:this.ledger});this.synth=new NexusSynth({bus:this.bus});this.speech=new SpeechAdapter({bus:this.bus,lang:opts.lang||'en-US'});this.speechOutput=new SpeechOutputAdapter({bus:this.bus});this.adapters=new AdapterRegistry(this.pipe);this.neural={energy:.5,coherence:.5,focus:.5,damp:.1};this.bus.on('*',e=>{if(!['screen.pointer','speech.interim'].includes(e.type))this.ledger.append(e.type,e.payload)});}
   install(){this.pipe.registerCommand({id:'CMD-PIPE-EXEC-001',version:'1.0',type:'pipe-through',execute:(input)=>this.pipe.execute(input.commandId,input.args||{},input.ctx||{})});this.pipe.registerCommand({id:'CMD-NEURAL-STATE-001',version:'1.0',type:'neural-state',execute:(input)=>{this.neural={...this.neural,...input};return this.synth.applyNeuralState(this.neural);}});this.pipe.registerCommand({id:'CMD-VOICE-PROFILE-001',version:'1.0',type:'voice-profile',execute:(input)=>this.synth.createVoiceProfile(input)});this.pipe.registerCommand({id:'CMD-SPEECH-001',version:'1.0',type:'speech',execute:(input)=>this.speech.start(input)});this.pipe.registerCommand({id:'CMD-SPEECH-OUTPUT-001',version:'1.0',type:'speech-output',execute:(input)=>this.speechOutput.speak(input.text,{profile:this.synth.profile,voiceName:input.voiceName||null})});this.pipe.registerPack(new AudioPack({id:'AUDIOPACK-NEXUS-001',name:'Nexus Carrier / Voice Foundation',version:'1.0.0',recipes:{ignition:{carrierFreq:110,damp:.18},awakening:{carrierFreq:220,damp:.14},coherence:{carrierFreq:432,damp:.10},guardian:{carrierFreq:528,damp:.08},ascension:{carrierFreq:864,damp:.05}}}));return this;}
   state(){return{version:RUNTIME_VERSION,namespace:COMMAND_NAMESPACE,neural:this.neural,pipe:this.pipe.getState(),provenance:this.ledger.records.length};}
 }

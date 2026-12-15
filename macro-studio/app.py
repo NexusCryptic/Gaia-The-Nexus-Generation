@@ -9,7 +9,9 @@ import os
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
+from uuid import uuid4
+import re
 
 import optics
 
@@ -35,6 +37,11 @@ def database():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL UNIQUE,
         scene_json TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS media_receipts (
+        id TEXT PRIMARY KEY,
+        receipt_json TEXT NOT NULL,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )""")
     conn.commit()
@@ -94,6 +101,35 @@ def save_preset(name, scene):
                      (name.strip(), json.dumps(clean, sort_keys=True)))
     return {"saved": True, "name": name.strip()}
 
+
+def save_media_receipt(payload):
+    if not isinstance(payload, dict) or payload.get("schema") != "gaia.media.receipt.v1":
+        raise ValueError("Unsupported media receipt schema.")
+    for key in ("source", "output"):
+        item = payload.get(key)
+        if not isinstance(item, dict):
+            raise ValueError("Receipt requires " + key + " metadata.")
+        if not re.fullmatch(r"[a-f0-9]{64}", str(item.get("sha256", "")), re.I):
+            raise ValueError(key + " SHA-256 must be 64 hexadecimal characters.")
+        if not isinstance(item.get("bytes"), (int, float)) or isinstance(item.get("bytes"), bool) or item["bytes"] < 0 or item["bytes"] > 536870912:
+            raise ValueError(key + " byte count is outside the allowed range.")
+        if not isinstance(item.get("name"), str) or len(item["name"]) > 240:
+            raise ValueError(key + " filename is invalid.")
+    if payload.get("operation") not in {"canvas-image-transform", "mediarecorder-trim"}:
+        raise ValueError("Unsupported media operation.")
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    if len(encoded.encode("utf-8")) > MAX_BODY:
+        raise ValueError("Media receipt exceeds the 64 KiB limit.")
+    receipt_id = uuid4().hex
+    with database() as conn:
+        conn.execute("INSERT INTO media_receipts(id,receipt_json) VALUES(?,?)", (receipt_id, encoded))
+    return {"saved": True, "id": receipt_id}
+
+def list_media_receipts(limit=50):
+    with database() as conn:
+        rows = conn.execute("SELECT id,receipt_json,created_at FROM media_receipts ORDER BY created_at DESC,rowid DESC LIMIT ?", (max(1, min(int(limit), 100)),)).fetchall()
+    return [{"id": r["id"], "receipt": json.loads(r["receipt_json"]), "created_at": r["created_at"]} for r in rows]
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "GAIA-Macro-Studio/0.1"
 
@@ -115,30 +151,45 @@ class Handler(BaseHTTPRequestHandler):
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ValueError("Request body must be valid UTF-8 JSON.") from exc
 
+
+    def send_static(self, root, relative):
+        root = Path(root).resolve()
+        target = (root / unquote(relative or "index.html")).resolve()
+        if target != root and root not in target.parents:
+            return self.send_json(403, {"error": "Path is outside the static asset root."})
+        if target.is_dir():
+            target = target / "index.html"
+        if not target.is_file():
+            return self.send_json(404, {"error": "Static asset not found."})
+        body = target.read_bytes()
+        content_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+        if target.suffix in {".mjs", ".js"}:
+            content_type = "text/javascript"
+        self.send_response(200)
+        self.send_header("Content-Type", content_type + ("; charset=utf-8" if content_type.startswith(("text/", "application/json")) else ""))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        return self.wfile.write(body)
+
     def do_GET(self):
         path = urlparse(self.path).path
         if path == "/api/health":
             return self.send_json(200, {"ok": True, "service": "gaia-macro-studio", "version": "0.1.0", "provider": "not_configured"})
         if path == "/api/presets":
             return self.send_json(200, {"presets": list_presets()})
-        if path.startswith("/lattice/"):
-            relative = path.removeprefix("/lattice/") or "index.html"
-            lattice_root = (ROOT / "lattice").resolve()
-            target = (lattice_root / relative).resolve()
-            if target != lattice_root and lattice_root not in target.parents:
-                return self.send_json(403, {"error": "Path is outside the lattice asset root"})
-            if target.is_dir():
-                target = target / "index.html"
-            if not target.is_file():
-                return self.send_json(404, {"error": "Lattice asset not found"})
-            body = target.read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", (mimetypes.guess_type(target.name)[0] or "application/octet-stream"))
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            return self.wfile.write(body)
+        if path == "/api/media/receipts":
+            return self.send_json(200, {"receipts": list_media_receipts()})
+        static_mounts = {
+            "/lattice/": ROOT / "lattice",
+            "/media/": ROOT / "media",
+            "/golden-army/": ROOT / "golden-army",
+            "/runtime/": ROOT.parent / "runtime",
+        }
+        for prefix, static_root in static_mounts.items():
+            if path.startswith(prefix):
+                return self.send_static(static_root, path[len(prefix):])
         if path in {"/", "/index.html"}:
             target = ROOT / "index.html"
             body = target.read_bytes()
@@ -154,20 +205,29 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             payload = self.read_json()
+            if path == "/api/media/receipts":
+                return self.send_json(201, save_media_receipt(payload))
             if path == "/api/compose":
                 scene = validate_scene(payload)
                 return self.send_json(200, {"prompt": compose_prompt(scene), "scene": scene, "generation": "not_configured"})
             if path == "/api/optics/estimate":
+                dof = optics.macro_depth_of_field_mm(
+                    payload.get("aperture_f_number"), payload.get("circle_of_confusion_mm"),
+                    payload.get("magnification"))
                 result = {
-                    "depth_of_field_mm": optics.macro_depth_of_field_mm(
-                        payload.get("aperture_f_number"), payload.get("circle_of_confusion_mm"),
-                        payload.get("magnification")),
+                    "depth_of_field_mm": dof,
                     "field_of_view_mm": optics.field_of_view_mm(
                         payload.get("sensor_width_mm"), payload.get("sensor_height_mm"),
                         payload.get("magnification")),
                     "model": "first_order_macro_approximation",
-                    "limitations": "Pupil magnification, focus breathing, distortion and lens design are not modeled."
+                    "limitations": "Pupil magnification, focus breathing, distortion, diffraction and lens design are not modeled."
                 }
+                if "subject_depth_mm" in payload:
+                    result["focus_stack"] = optics.focus_stack_estimate(
+                        payload.get("subject_depth_mm"), dof, payload.get("overlap", 0.25))
+                if "from_f_number" in payload and "to_f_number" in payload:
+                    result["exposure_compensation_stops"] = optics.exposure_compensation_stops(
+                        payload.get("from_f_number"), payload.get("to_f_number"))
                 return self.send_json(200, result)
             if path == "/api/presets":
                 result = save_preset(payload.get("name"), payload.get("scene"))
