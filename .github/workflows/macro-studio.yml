@@ -26,5 +26,7 @@ jobs:
           node-version: "22"
       - name: Run V11 lattice tests
         run: node --test macro-studio/lattice/tests/engine.test.mjs
+      - name: Run media pipeline tests
+        run: node --test macro-studio/media/tests/*.test.mjs
       - name: Compile Python source
         run: python -m py_compile macro-studio/app.py macro-studio/optics.py macro-studio/archive.py macro-studio/workflows.py macro-studio/tests/test_app.py macro-studio/tests/test_optics_archive_workflows.py
