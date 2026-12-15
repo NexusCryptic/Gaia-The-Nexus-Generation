@@ -1,0 +1,24 @@
+{
+"schema":"nexus.portalbook.source-components.v1","generated_at":"2026-12-04","policy":"immutable-source-pins; no unreviewed binary imports; no source deletion",
+"target":{"repository":"NexusCryptic/Gaia-The-Nexus-Generation","branch_base":"main","base_commit":"cf62cd960643e85f82220d241870b0ca0c8b17c8"},
+"sources":[
+{"repository":"NexusCryptic/Gaia-The-Nexus-Generation","commit":"cf62cd960643e85f82220d241870b0ca0c8b17c8","role":"canonical-golden-army-and-runtime-contracts","components":[
+{"path":"golden-army/GoldenArmy_Eternal_Runtime_v3_Forever.py","blob":"957b7a765800b1c5accfcce73dd8bf9db8afe5db","role":"optional-media-segment-worker","status":"source-retained"},
+{"path":"golden-army/NEXUS_COMMAND_REGISTRY_v2.py","blob":"740295b002c9a568ac12d3ed6712501d6ff7e101","role":"command-provenance-registry","status":"source-retained"},
+{"path":"golden-army/web/GoldenArmy_Nexus_Synth_ImmersiveRuntime_v1.js","blob":"a1f7996b75978db1cf60fe2209d4644bfa9baf06","role":"DreamEngine-and-NexusSynth-canvas-module","status":"imported-by-PortalBook-canvas"},
+{"path":".github/workflows/nexus-mesh-receive.yml","blob":"eb2f25034350111845e1cd1a119214d01cf6f9df","role":"receipt-only-v1-mesh-ingress","status":"preserved-unchanged"}]},
+{"repository":"Azazeleous/The-Golden-Atlas-Forge","commit":"1ddf4e9ee5070b1b0805a9daf34f09472336b374","role":"oracle-policy-provenance-and-federation","components":[
+{"path":"GOLDEN_ATLAS_FORGE/src/project_federation.py","blob":"63374895cb0050a5d803a424bdaf9d9f163b2220","role":"bounded-project-event-and-corpus-ingress","status":"reviewed-adapter-source"},
+{"path":"GOLDEN_ATLAS_FORGE/src/provenance_ledger.py","blob":"a73d386108f69364aa78c2e75ab37355e4266517","role":"append-only-provenance-and-merkle-ledger","status":"reviewed-adapter-source"},
+{"path":"GOLDEN_ATLAS_FORGE/src/crypto_commitments.py","blob":"235f8a2ec94298a72ad67b0957747ed3c725db52","role":"domain-separated-integrity-commitments","status":"reviewed-adapter-source"}]},
+{"repository":"machackabook/Nexus_Core","commit":"6d6a4ec813704c9393559ff0743c8942b958fd78","role":"provider-bridge-reference","components":[
+{"path":"gaia/nexus/bridge.py","blob":"5199ddba2799052856ee4891c4f2619af5b5e678","role":"Gemini-Colab-SSH-stdin-bridge","status":"reviewed-not-auto-executed"},
+{"path":"bin/nexus-bridge","blob":"c09b379cb7da62c156a9866568796767e0f0d996","role":"Nexus-bridge-cli-wrapper","status":"reviewed-not-auto-executed"}]},
+{"repository":"machackabook/NEXUS","commit":"d26fe08207a9c1c5aa4bbe1c41cf1875ed1fde88","role":"phase-x20-integration-lineage","components":[
+{"path":"integrations/phase-x20-federation.manifest.json","blob":"3d5f1c25b98991c2b469f0e0c828dc17781e865a","role":"cross-repository-component-and-evidence-map","status":"reference-only-partial-convergence"}]},
+{"repository":"machackabook/NEXUS-SENTINEL-LEDGER","commit":"7cfcbd59c26d9f1940e60fae55d95f59ead0ebc4","role":"mesh-and-repository-inventory","components":[
+{"path":"mesh/REPOS.manifest.json","blob":"6ccb0e828ced9777f8283ffda13945af18ce4aff","role":"repository-role-inventory","status":"reviewed-source"}]}
+],
+"binary_policy":{"commit_host_binaries":false,"download_unpinned_artifacts":false,"install_system_packages_automatically":false,"required_for_future_binary":["official-source-url","version-pin","platform-architecture-match","sha256","signature-or-checksum-verification","license-review"],"local_inventory":"portalbook/scripts/device-audit.mjs"},
+"promotion_gates":["source-review","license-review","dependency-review","adapter-contract-tests","ADAM-human-approval"]
+}
