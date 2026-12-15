@@ -58,18 +58,48 @@ export class SpeechAdapter{
   async start({continuous=true,interimResults=true}={}){const C=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;if(!C)throw new Error('SpeechRecognition unavailable; use a platform adapter.');this.recognition=new C();this.recognition.lang=this.lang;this.recognition.continuous=continuous;this.recognition.interimResults=interimResults;this.recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];this.bus.emit(r.isFinal?'speech.final':'speech.interim',{text:r[0].transcript,confidence:r[0].confidence});}};this.recognition.onerror=e=>this.bus.emit('speech.error',{error:e.error});this.recognition.onend=()=>this.bus.emit('speech.end');this.recognition.start();return true;}
   stop(){this.recognition?.stop();}
 }
+export class SpeechOutputAdapter{
+  constructor({bus=new EventBus(),synthesis=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance}={}){this.bus=bus;this.synthesis=synthesis;this.Utterance=Utterance;}
+  available(){return !!(this.synthesis&&this.Utterance);}
+  speak(text,{profile=new VoiceProfile({}),voiceName=null}={}){
+    if(!this.available())throw new Error("Browser speech synthesis is unavailable; configure a platform speech output adapter.");
+    const utterance=new this.Utterance(String(text));utterance.lang=profile.language||"en-US";
+    utterance.rate=Math.max(.5,Math.min(2,Number(profile.rate)||1));utterance.pitch=Math.max(.5,Math.min(2,1+(Number(profile.pitch)||0)/12));utterance.volume=1;
+    if(voiceName){const voice=this.synthesis.getVoices?.().find(v=>v.name===voiceName);if(!voice)throw new Error("Requested system voice is unavailable: "+voiceName);utterance.voice=voice;}
+    this.synthesis.speak(utterance);this.bus.emit("speech.output.started",{textLength:String(text).length,language:utterance.lang,voice:utterance.voice?.name||"system-default"});
+    return{accepted:true,language:utterance.lang,voice:utterance.voice?.name||"system-default"};
+  }
+  cancel(){this.synthesis?.cancel?.();this.bus.emit("speech.output.cancelled",{});}
+}
 export class VisualBidirectionalAdapter{
   constructor({canvas,video=null,bus=new EventBus()}={}){this.canvas=canvas;this.video=video;this.bus=bus;this.stream=null;this.worker=null;}
   async captureScreen(){if(!navigator.mediaDevices?.getDisplayMedia)throw new Error('Screen capture unavailable.');this.stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:60}},audio:true});if(this.video){this.video.srcObject=this.stream;await this.video.play().catch(()=>{});}this.bus.emit('screen.capture.started',{tracks:this.stream.getTracks().map(t=>t.kind)});return this.stream;}
   stopScreen(){this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;this.bus.emit('screen.capture.stopped');}
-  async attachOffscreenRenderer(renderFn){if(!this.canvas?.transferControlToOffscreen)return{mode:'2d-fallback'};const off=this.canvas.transferControlToOffscreen();const workerCode='onmessage=function(e){if(e.data.type===\'frame\'){('+renderFn.toString()+')(e.data.state,e.data.time,e.data.canvas);}}';const blob=new Blob([workerCode],{type:'text/javascript'});this.worker=new Worker(URL.createObjectURL(blob));this.worker.postMessage({type:'init',canvas:off},{transfer:[off]});return{mode:'offscreen-worker'};}
-  pushState(state){this.worker?.postMessage({type:'frame',state,time:performance.now()});this.bus.emit('visual.state.out',{state});}
+  async attachOffscreenRenderer(renderFn){
+    if(!this.canvas?.transferControlToOffscreen||typeof Worker==="undefined")return{mode:"2d-fallback"};
+    if(typeof renderFn!=="function")throw new TypeError("renderFn must be a function");
+    const off=this.canvas.transferControlToOffscreen();
+    const workerCode=`let canvas=null,ctx=null;
+      onmessage=e=>{
+        const d=e.data||{};
+        if(d.type==="init"){canvas=d.canvas;canvas.width=d.width||canvas.width;canvas.height=d.height||canvas.height;ctx=canvas.getContext("2d");return;}
+        if(d.type==="frame"&&ctx){try{(${renderFn.toString()})(d.state,d.time,canvas,ctx);}catch(error){postMessage({type:"render-error",message:String(error)});}}
+      };`;
+    const blob=new Blob([workerCode],{type:"text/javascript"});
+    const url=URL.createObjectURL(blob);
+    this.worker=new Worker(url);
+    this.worker.onerror=()=>this.bus.emit("visual.worker.error",{message:"Offscreen renderer worker failed"});
+    this.worker.postMessage({type:"init",canvas:off,width:this.canvas.clientWidth||1280,height:this.canvas.clientHeight||720},[off]);
+    URL.revokeObjectURL(url);
+    return{mode:"offscreen-worker"};
+  }
+  pushState(state){this.worker?.postMessage({type:"frame",state,time:performance.now()});this.bus.emit("visual.state.out",{state});}
 }
 export class AccessibilityAdapter{
-  constructor({id='accessibility.generic',bus=new EventBus()}={}){this.id=id;this.bus=bus;this.connected=false;}
-  async connect(){this.connected=true;this.bus.emit('accessibility.connected',{adapter:this.id});return true;}
-  async inspect(){if(!this.connected)throw new Error('Accessibility adapter not connected.');return{adapter:this.id,note:'Native accessibility tree must be supplied by a permitted platform bridge.'};}
-  async perform(action){if(!this.connected)throw new Error('Accessibility adapter not connected.');this.bus.emit('accessibility.action',{adapter:this.id,action});return{accepted:true,action};}
+  constructor({id="accessibility.generic",bus=new EventBus(),transport=null}={}){this.id=id;this.bus=bus;this.transport=transport;this.connected=false;}
+  async connect(){if(!this.transport||typeof this.transport.connect!=="function")throw new Error("Native accessibility bridge is not configured: "+this.id);const result=await this.transport.connect();this.connected=result!==false;if(this.connected)this.bus.emit("accessibility.connected",{adapter:this.id});return this.connected;}
+  async inspect(){if(!this.connected||typeof this.transport?.inspect!=="function")throw new Error("Connected native accessibility inspect capability is unavailable: "+this.id);return this.transport.inspect();}
+  async perform(action){if(!this.connected||typeof this.transport?.perform!=="function")throw new Error("Connected native accessibility action capability is unavailable: "+this.id);const result=await this.transport.perform(action);this.bus.emit("accessibility.action",{adapter:this.id,action,result});return result;}
 }
 export class AndroidAccessibilityAdapter extends AccessibilityAdapter{constructor(opts={}){super({id:'android.accessibility.service',...opts});}}
 export class ChromeOSAccessibilityAdapter extends AccessibilityAdapter{constructor(opts={}){super({id:'chromeos.accessibility.bridge',...opts});}}
@@ -83,8 +113,8 @@ export class AdapterRegistry{
   installDefaults({canvas,video}={}){this.pipe.registerAdapter(new VisualBidirectionalAdapter({canvas,video,bus:this.pipe.bus}));this.pipe.registerAdapter(new ScreenTrackingAdapter({bus:this.pipe.bus}));this.pipe.registerAdapter(new AndroidAccessibilityAdapter({bus:this.pipe.bus}));this.pipe.registerAdapter(new ChromeOSAccessibilityAdapter({bus:this.pipe.bus}));this.pipe.registerAdapter(new DesktopAccessibilityAdapter({bus:this.pipe.bus}));}
 }
 export class GoldenArmyIntegratedRuntime{
-  constructor(opts={}){this.bus=new EventBus();this.ledger=new ProvenanceLedger();this.pipe=new PipeThrough({bus:this.bus,ledger:this.ledger});this.synth=new NexusSynth({bus:this.bus});this.speech=new SpeechAdapter({bus:this.bus,lang:opts.lang||'en-US'});this.adapters=new AdapterRegistry(this.pipe);this.neural={energy:.5,coherence:.5,focus:.5,damp:.1};this.bus.on('*',e=>this.ledger.append(e.type,e.payload));}
-  install(){this.pipe.registerCommand({id:'CMD-PIPE-EXEC-001',version:'1.0',type:'pipe-through',execute:(input)=>this.pipe.execute(input.commandId,input.args||{},input.ctx||{})});this.pipe.registerCommand({id:'CMD-NEURAL-STATE-001',version:'1.0',type:'neural-state',execute:(input)=>{this.neural={...this.neural,...input};return this.synth.applyNeuralState(this.neural);}});this.pipe.registerCommand({id:'CMD-VOICE-PROFILE-001',version:'1.0',type:'voice-profile',execute:(input)=>this.synth.createVoiceProfile(input)});this.pipe.registerCommand({id:'CMD-SPEECH-001',version:'1.0',type:'speech',execute:(input)=>this.speech.start(input)});this.pipe.registerPack(new AudioPack({id:'AUDIOPACK-NEXUS-001',name:'Nexus Carrier / Voice Foundation',version:'1.0.0',recipes:{ignition:{carrierFreq:110,damp:.18},awakening:{carrierFreq:220,damp:.14},coherence:{carrierFreq:432,damp:.10},guardian:{carrierFreq:528,damp:.08},ascension:{carrierFreq:864,damp:.05}}}));return this;}
+  constructor(opts={}){this.bus=new EventBus();this.ledger=new ProvenanceLedger();this.pipe=new PipeThrough({bus:this.bus,ledger:this.ledger});this.synth=new NexusSynth({bus:this.bus});this.speech=new SpeechAdapter({bus:this.bus,lang:opts.lang||'en-US'});this.speechOutput=new SpeechOutputAdapter({bus:this.bus});this.adapters=new AdapterRegistry(this.pipe);this.neural={energy:.5,coherence:.5,focus:.5,damp:.1};this.bus.on('*',e=>this.ledger.append(e.type,e.payload));}
+  install(){this.pipe.registerCommand({id:'CMD-PIPE-EXEC-001',version:'1.0',type:'pipe-through',execute:(input)=>this.pipe.execute(input.commandId,input.args||{},input.ctx||{})});this.pipe.registerCommand({id:'CMD-NEURAL-STATE-001',version:'1.0',type:'neural-state',execute:(input)=>{this.neural={...this.neural,...input};return this.synth.applyNeuralState(this.neural);}});this.pipe.registerCommand({id:'CMD-VOICE-PROFILE-001',version:'1.0',type:'voice-profile',execute:(input)=>this.synth.createVoiceProfile(input)});this.pipe.registerCommand({id:'CMD-SPEECH-001',version:'1.0',type:'speech',execute:(input)=>this.speech.start(input)});this.pipe.registerCommand({id:'CMD-SPEECH-OUTPUT-001',version:'1.0',type:'speech-output',execute:(input)=>this.speechOutput.speak(input.text,{profile:this.synth.profile,voiceName:input.voiceName||null})});this.pipe.registerPack(new AudioPack({id:'AUDIOPACK-NEXUS-001',name:'Nexus Carrier / Voice Foundation',version:'1.0.0',recipes:{ignition:{carrierFreq:110,damp:.18},awakening:{carrierFreq:220,damp:.14},coherence:{carrierFreq:432,damp:.10},guardian:{carrierFreq:528,damp:.08},ascension:{carrierFreq:864,damp:.05}}}));return this;}
   state(){return{version:RUNTIME_VERSION,namespace:COMMAND_NAMESPACE,neural:this.neural,pipe:this.pipe.getState(),provenance:this.ledger.records.length};}
 }
 export default GoldenArmyIntegratedRuntime;
