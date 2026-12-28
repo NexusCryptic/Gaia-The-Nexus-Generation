@@ -14,6 +14,7 @@ from uuid import uuid4
 import re
 
 import optics
+import ecosystem_api
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -177,12 +178,15 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/health":
             return self.send_json(200, {"ok": True, "service": "gaia-macro-studio", "version": "0.1.0", "provider": "not_configured"})
+        if path == "/api/ecosystem/status":
+            return self.send_json(200, ecosystem_api.status())
         if path == "/api/presets":
             return self.send_json(200, {"presets": list_presets()})
         if path == "/api/media/receipts":
             return self.send_json(200, {"receipts": list_media_receipts()})
         static_mounts = {
             "/lattice/": ROOT / "lattice",
+            "/ecosystem/": ROOT / "ecosystem",
             "/media/": ROOT / "media",
             "/golden-army/": ROOT / "golden-army",
             "/runtime/": ROOT.parent / "runtime",
@@ -205,6 +209,9 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             payload = self.read_json()
+            if path.startswith("/api/ecosystem/openai/"):
+                operation = path.rsplit("/", 1)[-1]
+                return self.send_json(200, ecosystem_api.handle(operation, payload))
             if path == "/api/media/receipts":
                 return self.send_json(201, save_media_receipt(payload))
             if path == "/api/compose":
@@ -237,6 +244,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(409, {"error": "A preset with that name already exists."})
         except (ValueError, TypeError) as exc:
             return self.send_json(400, {"error": str(exc)})
+        except RuntimeError as exc:
+            return self.send_json(502, {"error": str(exc)})
 
     def log_message(self, fmt, *args):
         print("[macro-studio] " + (fmt % args))
