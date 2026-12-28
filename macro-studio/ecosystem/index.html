@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAIA · Ecosystem Simulator · OpenAI Mirror</title>
+<style>
+:root{color-scheme:light;--ink:#102536;--muted:#617384;--line:#d9e3eb;--panel:#fff;--sky:#eaf6fc;--accent:#087da8}
+*{box-sizing:border-box}body{margin:0;background:#edf3f7;color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:22px}header{text-align:center;margin:4px 0 22px}h1{margin:0;color:#075b80;font-size:clamp(1.8rem,4vw,2.7rem)}header p{color:var(--muted);margin:5px}
+.layout{display:grid;grid-template-columns:minmax(230px,280px) minmax(320px,1fr) minmax(230px,280px);gap:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 5px 18px #17324a0b}
+h2{font-size:1.05rem;margin:0 0 12px}h3{font-size:.95rem;margin:18px 0 8px}
+button,input{font:inherit}button{border:0;border-radius:8px;padding:9px 11px;color:white;background:#087da8;cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px}.row>*{flex:1}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wide{grid-column:1/-1}.green{background:#16834b}.gold{background:#b47a0a}.red{background:#bb3946}.purple{background:#7451b5}.teal{background:#168a82}.indigo{background:#4e59aa}.pink{background:#b34c91}
+input[type=range]{width:100%}input[type=text]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#f8fbfd}
+canvas{width:100%;height:auto;display:block;background:#e7f5fc;border:1px solid var(--line);border-radius:12px;touch-action:pan-y}
+.stat{padding:10px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;margin:7px 0}.stat b{font-size:1.35rem;display:block}.stat small{color:var(--muted)}
+#eventLog,#feed{height:245px;overflow:auto;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px;font:12px/1.5 ui-monospace,monospace}
+#feed{height:500px;font:13px/1.5 Inter,system-ui,sans-serif}
+.entry{padding:9px;margin-bottom:9px;background:#fff;border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:.83rem}.status{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);margin:8px 0}.dot{width:9px;height:9px;border-radius:50%;background:#c58b22}.dot.ok{background:#1b9b60}
+#modal{display:none;position:fixed;inset:0;background:#0b1e2cbb;z-index:5;align-items:center;justify-content:center;padding:18px}#modal.open{display:flex}.modalbox{max-width:800px;width:100%;max-height:90vh;overflow:auto;background:white;padding:20px;border-radius:14px}.modalbox img{max-width:100%;display:block;margin:12px auto;border-radius:8px}.close{float:right;background:#667784}
+@media(max-width:1050px){.layout{grid-template-columns:250px 1fr}.right{grid-column:1/-1}#feed{height:230px}}
+@media(max-width:680px){main{padding:12px}.layout{grid-template-columns:1fr}.right{grid-column:auto}.buttons{grid-template-columns:1fr 1fr}#feed{height:220px}}
+</style>
+</head>
+<body><main>
+<header><h1>🌿 GAIA Virtual Ecosystem</h1><p>Live biological toy model · OpenAI provider mirror · evidence-gated interventions</p></header>
+<div class="layout">
+<aside class="panel">
+<h2>Simulation controls</h2>
+<div class="buttons">
+<button id="start" class="green">Start</button><button id="pause" class="gold">Pause</button><button id="reset" class="red wide">Reset world</button>
+</div>
+<h3>Simulation speed</h3><input id="speed" type="range" min="1" max="10" value="1"><div class="muted" id="speedLabel">1×</div>
+<h3>OpenAI assistant</h3>
+<div class="status"><span id="apiDot" class="dot"></span><span id="apiStatus">Checking server configuration…</span></div>
+<input id="question" type="text" placeholder="Ask about this ecosystem…">
+<div class="buttons" style="margin-top:8px"><button id="ask" class="purple wide">Ask OpenAI</button><button id="report" class="wide">Full ecosystem report</button></div>
+<h3>God mode · proposed interventions</h3>
+<div class="buttons">
+<button id="event" class="gold wide">⚡ Environmental event</button>
+<button id="evolve" class="teal wide">🧬 Force evolution</button>
+<button id="future" class="indigo wide">🔮 Future projection</button>
+<button id="snapshot" class="pink wide">🎨 Generate snapshot</button>
+</div>
+<p class="muted">AI suggestions are bounded and validated before applying. Projections are scenarios, not predictions of certainty.</p>
+<h3>Population statistics</h3><div id="stats"></div>
+</aside>
+<section>
+<canvas id="world" width="760" height="500" aria-label="Animated ecosystem canvas"></canvas>
+<div class="panel" style="margin-top:14px"><h2>Live event ledger</h2><div id="eventLog">World ready.</div></div>
+</section>
+<aside class="panel right"><h2>Recent intelligence</h2><div id="feed"><div class="entry">The OpenAI mirror is ready to inspect population state, explain events, propose bounded mutations, speak responses, and create ecosystem imagery.</div></div><button id="stopVoice" class="wide" style="display:none;margin-top:10px;background:#667784">Stop voice</button></aside>
+</div>
+</main>
+<div id="modal"><div class="modalbox"><button class="close" id="close">Close</button><h2>🌌 Ecosystem snapshot</h2><p id="imageState" class="muted">Preparing image…</p><img id="snapshotImage" alt="AI-generated ecosystem snapshot"></div></div>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id), canvas=$("world"),ctx=canvas.getContext("2d");
+const config={plants:{color:"#22a65a",energy:10,count:44},herbivores:{color:"#3185d8",energy:90,decay:.13,threshold:150,speed:1,name:"Herbivores"},carnivores:{color:"#e34e4e",energy:140,decay:.22,threshold:210,speed:1,name:"Carnivores"},modifiers:{plantGrowth:1,energyDecay:1}};
+let entities=[],paused=true,raf=0,speed=1,logs=[],audioUrl=null;
+const rand=(a,b)=>Math.random()*(b-a)+a;
+class Entity{constructor(x,y,type,energy){this.x=x;this.y=y;this.type=type;this.energy=energy;this.r=type==="plant"?4:type==="herbivore"?6:8;this.vx=rand(-1,1);this.vy=rand(-1,1)}}
+function reset(){cancelAnimationFrame(raf);paused=true;entities=[];config.modifiers={plantGrowth:1,energyDecay:1};
+for(let i=0;i<config.plants.count;i++)entities.push(new Entity(rand(8,750),rand(8,490),"plant",config.plants.energy));
+for(let i=0;i<12;i++)entities.push(new Entity(rand(8,750),rand(8,490),"herbivore",config.herbivores.energy));
+for(let i=0;i<4;i++)entities.push(new Entity(rand(8,750),rand(8,490),"carnivore",config.carnivores.energy));
+logs=[];log("World initialized.");draw();stats()}
+function log(s){logs.unshift(new Date().toLocaleTimeString()+" · "+s);logs=logs.slice(0,45);$("eventLog").textContent=logs.join("\n")}
+function counts(){return entities.reduce((a,e)=>(a[e.type]++,a),{plant:0,herbivore:0,carnivore:0})}
+function stats(){const c=counts();$("stats").innerHTML=Object.entries(c).map(([k,v])=>'<div class="stat"><small>'+({plant:"Plants",herbivore:config.herbivores.name,carnivore:config.carnivores.name}[k])+'</small><b>'+v+'</b></div>').join("")}
+function draw(){ctx.clearRect(0,0,760,500);ctx.fillStyle="#e7f5fc";ctx.fillRect(0,0,760,500);for(const e of entities){ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fillStyle=e.type==="plant"?config.plants.color:config[e.type+"s"].color;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.2;ctx.stroke()}}
+function tick(){if(paused)return;const newborn=[],dead=new Set();
+for(const e of entities){if(e.type==="plant")continue;const c=config[e.type+"s"];e.energy-=c.decay*speed*config.modifiers.energyDecay;e.x+=e.vx*speed*c.speed;e.y+=e.vy*speed*c.speed;if(e.x<e.r||e.x>760-e.r)e.vx*=-1;if(e.y<e.r||e.y>500-e.r)e.vy*=-1;if(e.energy<=0){dead.add(e);continue}
+let prey=null,best=Infinity;for(const t of entities){if(dead.has(t)||t===e)continue;const edible=e.type==="herbivore"?t.type==="plant":t.type==="herbivore";if(!edible)continue;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d<e.r+t.r+3&&d<best){prey=t;best=d}}
+if(prey){dead.add(prey);e.energy+=prey.energy*(e.type==="carnivore"?.5:1)}
+if(e.energy>c.threshold){e.energy*=.5;newborn.push(new Entity(e.x+rand(-6,6),e.y+rand(-6,6),e.type,e.energy))}
+}
+entities=entities.filter(e=>!dead.has(e));entities.push(...newborn);
+if(Math.random()<.045*speed*config.modifiers.plantGrowth&&entities.length<600)entities.push(new Entity(rand(5,755),rand(5,495),"plant",config.plants.energy));
+draw();stats();raf=requestAnimationFrame(tick)}
+function start(){if(!paused)return;paused=false;tick()}
+function pause(){paused=true;cancelAnimationFrame(raf)}
+$("start").onclick=start;$("pause").onclick=pause;$("reset").onclick=reset;
+$("speed").oninput=e=>{speed=Number(e.target.value);$("speedLabel").textContent=speed+"×"};
+function context(){return {stats:counts(),logs:logs.slice(0,8)}}
+async function api(op,body={}){const r=await fetch("/api/ecosystem/openai/"+op,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...context(),...body})});const d=await r.json();if(!r.ok)throw Error(d.error||"OpenAI request failed");return d}
+function feed(title,text){const box=document.createElement("div");box.className="entry";const strong=document.createElement("strong");strong.textContent=title+"\n";const body=document.createElement("span");body.textContent=text;box.append(strong,body);$("feed").prepend(box)}
+async function run(button,fn){button.disabled=true;try{await fn()}catch(e){feed("Request error",e.message);log("AI request failed: "+e.message)}finally{button.disabled=false}}
+async function speak(text){try{const d=await api("speech",{text});const bytes=Uint8Array.from(atob(d.audioBase64),c=>c.charCodeAt(0));if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(new Blob([bytes],{type:d.mimeType}));const audio=new Audio(audioUrl);$("stopVoice").style.display="block";$("stopVoice").onclick=()=>{audio.pause();$("stopVoice").style.display="none"};audio.onended=()=>{$("stopVoice").style.display="none"};await audio.play()}catch(e){feed("Voice unavailable",e.message)}}
+$("ask").onclick=()=>run($("ask"),async()=>{const question=$("question").value.trim();if(!question)return;const d=await api("text",{question});feed("OpenAI · ecosystem analyst",d.text);$("question").value="";speak(d.text)});
+$("report").onclick=()=>run($("report"),async()=>{const d=await api("report");feed("OpenAI · ecosystem report",d.text);speak(d.text)});
+$("future").onclick=()=>run($("future"),async()=>{const d=await api("prophecy");feed("OpenAI · conditional projection",d.text);speak(d.text)});
+$("event").onclick=()=>run($("event"),async()=>{const d=await api("event");config.modifiers.plantGrowth=d.plantGrowthModifier;config.modifiers.energyDecay=d.animalDecayModifier;feed("Environmental event · "+d.eventName,d.description+"\nPlant growth ×"+d.plantGrowthModifier+" · Animal energy decay ×"+d.animalDecayModifier);log("AI-proposed event applied after bounds validation: "+d.eventName);speak(d.eventName+". "+d.description)});
+$("evolve").onclick=()=>run($("evolve"),async()=>{const species=Math.random()<.5?"herbivore":"carnivore",key=species+"s";const d=await api("evolution",{species,currentName:config[key].name});config[key].name=d.newName;config[key].color=d.newColor;config[key].speed=d.speedMultiplier;feed("Evolution · "+d.newName,d.description+"\nSpeed ×"+d.speedMultiplier+" · "+d.newColor);log("AI-proposed adaptation applied after validation: "+d.newName);draw();stats();speak("Evolution complete. "+d.newName+". "+d.description)});
+$("snapshot").onclick=()=>run($("snapshot"),async()=>{const c=counts(),vibe=c.plant>40?"lush and green":c.carnivore>8?"predator-dense and tense":"sparse and recovering";$("modal").classList.add("open");$("imageState").textContent="Generating image through OpenAI…";$("snapshotImage").removeAttribute("src");const d=await api("image",{prompt:"A scientifically inspired top-down alien ecosystem visualization. Green plants, blue herbivores, red carnivores. Population counts: "+JSON.stringify(c)+". Overall mood: "+vibe+". Natural history documentary art, coherent ecology, no labels or text."});$("snapshotImage").src="data:"+d.mimeType+";base64,"+d.imageBase64;$("imageState").textContent="Generated by "+d.provider+" image service."});
+$("close").onclick=()=>$("modal").classList.remove("open");$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("open")};
+fetch("/api/ecosystem/status").then(r=>r.json()).then(d=>{$("apiStatus").textContent=d.configured?"OpenAI server key detected · "+d.text_model:"OpenAI key not configured · set OPENAI_API_KEY on server";$("apiDot").classList.toggle("ok",d.configured)}).catch(()=>{$("apiStatus").textContent="Macro Studio API unavailable"});
+reset();
+})();
+</script></body></html>
