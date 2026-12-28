@@ -161,7 +161,7 @@ def handle(operation, payload):
         _, raw = _call("audio/speech", {
             "model": SPEECH_MODEL, "voice": "coral",
             "input": "Speak calmly and clearly: " + text,
-            "format": "mp3",
+            "response_format": "mp3",
         }, timeout=120)
         return {"provider": "openai", "mimeType": "audio/mpeg",
                 "audioBase64": base64.b64encode(raw).decode("ascii")}
