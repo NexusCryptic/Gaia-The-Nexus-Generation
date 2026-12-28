@@ -17,7 +17,7 @@ export OPENAI_SPEECH_MODEL="gpt-4o-mini-tts"
 bash macro-studio/start-stack.sh
 ```
 
-The model variables are configurable because model availability can vary by project and account. The defaults use the OpenAI Responses API for text, the Images API for snapshots, and the Audio Speech API for voice. API usage is billed separately from a ChatGPT subscription.
+The model variables are configurable because model availability can vary by project and account. The defaults use the OpenAI Responses API for text, the Images API for snapshots, and the Audio Speech API for voice. The current Speech API model default (`gpt-4o-mini-tts`) is scheduled for shutdown on 2027-01-06; after that, browser-local speech synthesis remains available as a fallback until the adapter is migrated to the Realtime API. API usage is billed separately from a ChatGPT subscription.
 
 ## Mirrored capabilities
 
