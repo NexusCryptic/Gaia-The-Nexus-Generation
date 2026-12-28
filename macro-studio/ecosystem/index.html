@@ -70,7 +70,8 @@ for(let i=0;i<4;i++)entities.push(new Entity(rand(8,750),rand(8,490),"carnivore"
 logs=[];log("World initialized.");draw();stats()}
 function log(s){logs.unshift(new Date().toLocaleTimeString()+" · "+s);logs=logs.slice(0,45);$("eventLog").textContent=logs.join("\n")}
 function counts(){return entities.reduce((a,e)=>(a[e.type]++,a),{plant:0,herbivore:0,carnivore:0})}
-function stats(){const c=counts();$("stats").innerHTML=Object.entries(c).map(([k,v])=>'<div class="stat"><small>'+({plant:"Plants",herbivore:config.herbivores.name,carnivore:config.carnivores.name}[k])+'</small><b>'+v+'</b></div>').join("")}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function stats(){const c=counts();$("stats").innerHTML=Object.entries(c).map(([k,v])=>'<div class="stat"><small>'+escapeHTML(({plant:"Plants",herbivore:config.herbivores.name,carnivore:config.carnivores.name}[k]))+'</small><b>'+v+'</b></div>').join("")}
 function draw(){ctx.clearRect(0,0,760,500);ctx.fillStyle="#e7f5fc";ctx.fillRect(0,0,760,500);for(const e of entities){ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fillStyle=e.type==="plant"?config.plants.color:config[e.type+"s"].color;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.2;ctx.stroke()}}
 function tick(){if(paused)return;const newborn=[],dead=new Set();
 for(const e of entities){if(e.type==="plant")continue;const c=config[e.type+"s"];e.energy-=c.decay*speed*config.modifiers.energyDecay;e.x+=e.vx*speed*c.speed;e.y+=e.vy*speed*c.speed;if(e.x<e.r||e.x>760-e.r)e.vx*=-1;if(e.y<e.r||e.y>500-e.r)e.vy*=-1;if(e.energy<=0){dead.add(e);continue}
